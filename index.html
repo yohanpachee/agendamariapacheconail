@@ -1,0 +1,1981 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Maria Pacheco · Agenda</title>
+<meta name="description" content="Agenda, vendas e fechamento da Maria Pacheco — nail designer. Offline, no seu iPhone.">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#704C57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maria Pacheco">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-startup-image" href="splash-1170x2532.png">
+<style>
+  :root{
+    --brand:#704C57; --brand-dark:#5A3B45; --deep:#2A1E23;
+    --rose:#C79AA6; --mist:#DFC2CB; --nude:#D9BFB0; --cream:#F2E9EB;
+    --bg:#121011; --card:#241B1F; --card2:#1B1518; --text:#F2E9EB; --muted:#9b8a8f;
+    --line:rgba(255,255,255,.10); --ok:#7E9E7B; --cancel:#A34A4A; --noshow:#8A7A5C;
+    --field:rgba(255,255,255,.06); --shadow:0 10px 24px rgba(0,0,0,.45);
+  }
+  body.light{
+    --bg:#FBF6F7; --card:#ffffff; --card2:#F3E7EA; --text:#1C1417; --muted:#7a6a70;
+    --line:rgba(0,0,0,.09); --field:rgba(0,0,0,.04); --shadow:0 10px 24px rgba(112,76,87,.18);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);transition:background .2s,color .2s;
+    -webkit-text-size-adjust:100%;
+  }
+  button,input,select,textarea{font-family:inherit; touch-action:manipulation}
+  .app{
+    position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);
+  }
+  /* --- topo: assinatura com fio (marsala também atrás da barra de status) --- */
+  .appbar{
+    flex:0 0 auto;background:var(--brand);
+    padding:calc(11px + env(safe-area-inset-top)) 18px 13px;
+  }
+  .appbar .brandrow{display:flex;align-items:flex-end;gap:9px}
+  .appbar .name{height:27px;display:block}
+  .appbar .heart{height:15px;display:block;margin-bottom:6px;opacity:.9}
+  .appbar .metarow{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .appbar .sub{height:6px;display:block;opacity:.78;flex:0 0 auto}
+  .appbar .rule{flex:1 1 auto;height:1px;background:rgba(223,194,203,.30)}
+  .appbar .section{
+    flex:0 0 auto;font-size:8px;letter-spacing:2px;font-weight:700;color:var(--mist);
+  }
+  /* telas bem estreitas: assinatura um pouco menor, para o fio não sumir */
+  @media (max-width:359px){
+    .appbar .name{height:24px}
+    .appbar .section{font-size:7.5px;letter-spacing:1.6px}
+  }
+  .screen{
+    flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    padding:12px 12px calc(158px + env(safe-area-inset-bottom));position:relative;
+  }
+  .screen::-webkit-scrollbar{width:0}
+  .tabbar{
+    position:absolute;bottom:0;left:0;right:0;background:var(--card);
+    border-top:1px solid var(--line);display:flex;z-index:50;
+    padding-bottom:calc(10px + env(safe-area-inset-bottom));
+  }
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:8.8px;font-weight:600;color:var(--muted);cursor:pointer;border:0;background:none;
+    padding:8px 0 0;min-height:48px;letter-spacing:.1px}
+  .tab.on{color:var(--rose)}
+  .tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round}
+  .catdot{width:6px;height:38px;border-radius:6px;flex:0 0 auto}
+  .tile.profit b{color:#9dc09a}
+  .tile.loss b{color:#e08a8a}
+  .fab{
+    position:absolute;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));height:50px;
+    padding:0 18px;border-radius:999px;border:0;background:var(--rose);color:#241B1F;
+    font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px;
+    box-shadow:var(--shadow);cursor:pointer;z-index:40;
+  }
+  .fab:active{transform:scale(.97)}
+  .fab[hidden]{display:none}
+  .fab.ghost{background:var(--card);color:var(--rose);border:1px solid var(--rose);
+    bottom:calc(152px + env(safe-area-inset-bottom))}
+  .fab.ghost[hidden]{display:none}
+
+  /* ---------- componentes ---------- */
+  /* ---------- calendário do mês (estilo Google) ---------- */
+  .calhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 2px}
+  .calnav{border:0;background:none;color:var(--text);font-size:19px;padding:4px 12px;
+    min-height:44px;cursor:pointer;opacity:.75}
+  .calmonth{border:0;background:none;color:var(--text);font-family:inherit;font-size:13.5px;
+    font-weight:700;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 8px;cursor:pointer}
+  .calmonth svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+  .calmonth.closed svg{transform:rotate(-90deg)}
+  .caldow{display:grid;grid-template-columns:repeat(7,1fr);margin:0 0 2px}
+  .caldow span{font-size:9.5px;letter-spacing:.7px;font-weight:700;color:var(--muted);
+    text-align:center;opacity:.9}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;margin-bottom:6px}
+  .calcell{border:0;background:none;padding:2px 0 4px;display:flex;flex-direction:column;
+    align-items:center;gap:2px;cursor:pointer;font-family:inherit;color:var(--text);min-height:42px;
+    border-radius:10px}
+  /* a semana do dia escolhido ganha um leve tom, como no Google */
+  .calcell.inrow{background:rgba(199,154,166,.10)}
+  .calcell .num{width:27px;height:27px;line-height:23px;text-align:center;font-size:13px;
+    font-weight:600;border-radius:50%;border:2px solid transparent}
+  .calcell.out{opacity:.32}
+  .calcell.today .num{color:var(--rose)}
+  .calcell.sel .num{background:var(--brand);color:var(--cream);font-weight:700}
+  /* círculo vermelho nos dias com compromisso */
+  .calcell.hasc .num{border-color:#E5484D;color:#F2838A}
+  .calcell.sel.hasc .num{background:var(--brand);border-color:#E5484D;color:var(--cream)}
+  .calcell .bars{display:flex;flex-direction:column;gap:2px;align-items:center;height:14px}
+  .calcell .bars i{width:22px;height:3px;border-radius:2px;display:block}
+  /* telas baixas (iPhone SE e afins): calendário mais compacto */
+  @media (max-height:700px){
+    .calcell{min-height:36px;padding:1px 0 3px}
+    .calcell .num{width:25px;height:25px;line-height:21px;font-size:12.5px}
+    .calcell .bars i{width:18px;height:2.5px}
+    .calgrid{margin-bottom:4px}
+  }
+  .dayline{display:flex;justify-content:space-between;align-items:baseline;padding:6px 4px 10px;font-size:12.5px}
+  .dayline b{font-size:13.5px}
+  .dayline span{color:var(--muted);font-size:11.5px}
+  .appt{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;gap:12px;
+    align-items:center;margin-bottom:10px;border-left:5px solid var(--rose);cursor:pointer;
+    position:relative}
+  .appt .time{font-size:15px;font-weight:700;line-height:1.15;min-width:44px}
+  .appt .time small{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
+  .appt .who{flex:1;min-width:0}
+  .appt .who b{font-size:14px;font-weight:600;display:block}
+  .appt .who span:not(.pill):not(.tag){font-size:12px;color:var(--muted);display:block}
+  .appt .who .tag{display:inline-block;width:max-content}
+  .appt .right{text-align:right}
+  .appt .right b{font-size:13.5px}
+  .appt.done{opacity:.72}
+  .appt.commit{border-left-color:#D24B4B;background:linear-gradient(90deg,rgba(210,75,75,.10),transparent 60%),var(--card)}
+  .appt.commit .who b{font-size:14px}
+  .appt.commit .tag{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:20px;font-size:9.5px;
+    font-weight:700;background:rgba(210,75,75,.18);color:#EE8B8B}
+  .pill{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:20px;font-size:9.5px;font-weight:700}
+  .pill.scheduled{background:rgba(199,154,166,.22);color:var(--rose)}
+  .pill.done{background:rgba(126,158,123,.22);color:#9dc09a}
+  .pill.canceled{background:rgba(163,74,74,.22);color:#e08a8a}
+  .pill.noshow{background:rgba(138,122,92,.24);color:#d3b98a}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:48px 20px;line-height:1.6}
+  .empty .heart{width:64px;height:66px;margin:0 auto 14px;display:block}
+
+  .search{width:100%;background:var(--field);border:1px solid var(--line);border-radius:14px;
+    color:var(--text);padding:13px 14px 13px 40px;font-size:16px;outline:none;margin-bottom:10px}
+  .searchwrap{position:relative}
+  .searchwrap svg{position:absolute;left:13px;top:14px;width:18px;height:18px;stroke:var(--muted);
+    fill:none;stroke-width:1.8}
+  .banner{display:flex;gap:10px;align-items:center;background:rgba(217,191,176,.16);
+    border-radius:14px;padding:11px 13px;font-size:12px;margin-bottom:10px;cursor:pointer;border:0;
+    width:100%;text-align:left;color:var(--text);font-family:inherit}
+  .banner svg{width:18px;height:18px;flex:0 0 auto;stroke:var(--nude);fill:none;stroke-width:1.8}
+  .banner span{flex:1}
+  .row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;
+    padding:11px 13px;margin-bottom:8px;cursor:pointer;border:0;width:100%;text-align:left;
+    color:var(--text);font-family:inherit}
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--mist);color:var(--brand-dark);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;
+    flex:0 0 auto;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .row svg{width:18px;height:18px;flex:0 0 auto}
+  .row .txt{flex:1;min-width:0}
+  .row .txt b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .txt span{font-size:11.5px;color:var(--muted);display:block;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--nude);flex:0 0 auto}
+
+  .stats{display:flex;gap:10px;margin-bottom:10px}
+  .stat{flex:1;border-radius:16px;padding:12px 14px;background:rgba(199,154,166,.14)}
+  .stat.alt{background:rgba(217,191,176,.16)}
+  .stat small{font-size:10.5px;opacity:.75;letter-spacing:.3px;display:block}
+  .stat b{display:block;font-size:18px;margin-top:3px}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+    background:transparent;color:var(--text);border-radius:999px;padding:7px 12px;font-size:11.5px;
+    font-weight:600;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--rose);border-color:var(--rose);color:#241B1F}
+
+  .seg{display:flex;background:var(--field);border-radius:12px;padding:4px;margin-bottom:12px}
+  .seg button{flex:1;border:0;background:none;color:var(--text);font-size:12.5px;font-weight:600;
+    padding:10px 0;border-radius:9px;cursor:pointer;opacity:.7;font-family:inherit}
+  .seg button.on{background:var(--brand);color:var(--cream);opacity:1}
+  .periodnav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
+  .periodnav button{border:0;background:none;color:var(--text);font-size:20px;padding:4px 14px;
+    cursor:pointer;opacity:.7;min-height:44px}
+  .periodnav .lbl{font-size:13px;font-weight:600;text-align:center;flex:1}
+  .hero{border-radius:20px;padding:18px;background:linear-gradient(135deg,var(--brand),var(--brand-dark));
+    color:var(--cream);margin-bottom:12px}
+  .hero .cap{font-size:9.5px;letter-spacing:2px;color:var(--mist)}
+  .hero .big{font-size:32px;font-weight:700;margin:5px 0 14px}
+  .hero .split{display:flex;gap:14px;align-items:stretch}
+  .hero .split .colstat{flex:1;min-width:0}
+  .hero .split .k{font-size:10.5px;color:var(--mist);letter-spacing:.5px}
+  .hero .split .v{font-size:16px;font-weight:600;margin-top:1px}
+  .hero .split .s{font-size:10px;color:rgba(242,233,235,.65)}
+  .hero .split .bar{flex:0 0 1px;width:1px;align-self:stretch;background:rgba(255,255,255,.24)}
+  .tiles{display:flex;gap:10px;margin-bottom:10px}
+  .tile{flex:1;background:var(--card);border-radius:16px;padding:12px 14px;display:flex;
+    align-items:center;gap:10px;border:0;color:var(--text);text-align:left;font-family:inherit;cursor:pointer}
+  .tile svg{width:17px;height:17px;stroke:var(--rose);fill:none;stroke-width:1.8;flex:0 0 auto}
+  .tile small{display:block;font-size:10.5px;color:var(--muted)}
+  .tile b{font-size:14px}
+
+  .section{font-size:10px;letter-spacing:1.4px;font-weight:700;opacity:.8;margin:16px 4px 8px}
+  .info{background:var(--card);border-radius:14px;padding:13px;font-size:12.5px;margin-bottom:8px;
+    display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .info small{color:var(--muted);font-size:11px;display:block}
+  .info .heart{width:26px;height:26px;flex:0 0 auto}
+  .btnrow{display:flex;gap:10px;margin:12px 0}
+  .btn{flex:1;border:0;border-radius:999px;padding:14px;font-size:13.5px;font-weight:700;
+    cursor:pointer;background:var(--rose);color:#241B1F;font-family:inherit;min-height:46px}
+  .btn.ghost{background:transparent;border:1px solid var(--rose);color:var(--rose)}
+  .btn.danger{background:transparent;border:1px solid var(--cancel);color:#e08a8a}
+  .btn.wide{width:100%;margin-top:8px}
+  .btn:disabled{opacity:.4}
+
+  /* ---------- sheet ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:none}
+  .overlay.show{display:block}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;
+    padding:10px 16px calc(26px + env(safe-area-inset-bottom));z-index:90;max-height:90%;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(101%);
+    transition:transform .24s cubic-bezier(.3,.9,.4,1);box-shadow:0 -12px 40px rgba(0,0,0,.5);
+  }
+  .sheet.show{transform:translateY(0)}
+  .sheet.big{max-height:96%;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+  .sheet.big h3{font-size:17px}
+  textarea.bigtext{min-height:200px;font-size:17px;line-height:1.55;padding:14px}
+  .grab{width:38px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 14px}
+  .sheet h3{margin:2px 0 14px;font-size:15px;font-weight:700}
+  .field{margin-bottom:12px}
+  .field label{font-size:10px;letter-spacing:1.3px;font-weight:700;opacity:.8;display:block;margin-bottom:6px}
+  select,input[type=text],input[type=number],input[type=date],input[type=time],textarea{
+    width:100%;background:var(--field);border:1px solid var(--line);border-radius:12px;
+    color:var(--text);padding:12px;font-size:16px;font-family:inherit;outline:none;
+    -webkit-appearance:none;appearance:none}
+  textarea{resize:vertical;line-height:1.45}
+  .suggrow{display:flex;gap:7px;flex-wrap:wrap;margin:-4px 0 12px}
+  .suggrow .chip{font-size:11px;padding:7px 10px}
+  .suggrow .lbl{font-size:10.5px;color:var(--muted);align-self:center;margin-right:2px}
+  .suggrow .chip i{font-style:normal;opacity:.65;margin-left:4px;font-size:10px}
+  .qty{display:flex;align-items:center;gap:6px;background:var(--field);
+    border:1px solid var(--line);border-radius:12px;padding:4px 6px}
+  .qty button{width:34px;height:34px;border:0;background:none;color:var(--text);font-size:17px;cursor:pointer}
+  .qty b{min-width:18px;text-align:center;font-size:13.5px}
+  .twocol{display:flex;gap:10px;align-items:flex-end}
+  .twocol > :first-child{flex:1}
+  .switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+  .switchrow .t{font-size:13.5px;font-weight:600}
+  .switchrow .s{font-size:11px;color:var(--muted);margin-top:2px}
+  .sw{width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.16);
+    position:relative;cursor:pointer;flex:0 0 auto;border:0}
+  .sw.on{background:var(--rose)}
+  .sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+    background:#fff;transition:left .18s}
+  .sw.on i{left:23px}
+  .total{display:flex;justify-content:space-between;align-items:center;background:var(--field);
+    border-radius:14px;padding:13px;margin:6px 0 14px}
+  .total b{font-size:18px}
+  .colorpick{display:flex;gap:10px;flex-wrap:wrap}
+  .colorpick button{width:36px;height:36px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+  .colorpick button.on{border-color:var(--cream);box-shadow:0 0 0 2px var(--rose)}
+
+  .toast{
+    position:fixed;left:16px;right:16px;bottom:calc(214px + env(safe-area-inset-bottom));
+    background:var(--deep);color:var(--cream);border-radius:14px;padding:13px 16px;font-size:12.5px;
+    z-index:120;opacity:0;transform:translateY(10px);transition:.22s;pointer-events:none;
+    border:1px solid rgba(255,255,255,.12);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateY(0)}
+
+  /* ficha da cliente */
+  .heroclient{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 16px}
+  .bigavatar{width:104px;height:104px;border-radius:50%;background:var(--mist);color:var(--brand-dark);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:34px;
+    overflow:hidden;position:relative;border:3px solid var(--brand)}
+  .bigavatar img{width:100%;height:100%;object-fit:cover}
+  .camtag{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;
+    background:var(--brand);display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+  .camtag svg{width:16px;height:16px;stroke:var(--cream);fill:none;stroke-width:1.8}
+  .histrow{display:flex;justify-content:space-between;gap:10px;background:var(--card);
+    border-radius:14px;padding:11px 13px;margin-bottom:8px;font-size:12.5px;align-items:center}
+  .histrow .l b{display:block;font-size:13px}
+  .histrow .l span{color:var(--muted);font-size:11px}
+  .histrow .r{text-align:right;white-space:nowrap}
+  .histrow .r span{display:block;color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <div class="brandrow">
+      <img class="name" src="brand-name.png" alt="Maria Pacheco">
+      <img class="heart" src="brand-heart.png" alt="">
+    </div>
+    <div class="metarow">
+      <img class="sub" src="brand-sub.png" alt="Nail Designer">
+      <span class="rule"></span>
+      <span class="section" id="appbarSub">AGENDA</span>
+    </div>
+  </header>
+  <main class="screen" id="screen"></main>
+  <button class="fab ghost" id="fab2" hidden onclick="fabSecondAction()"><span style="font-size:17px;line-height:1">+</span> <span id="fab2Label">Compromisso</span></button>
+  <button class="fab" id="fab" onclick="fabAction()"><span style="font-size:17px;line-height:1">+</span> <span id="fabLabel">Agendar</span></button>
+  <nav class="tabbar" id="tabbar"></nav>
+  <div class="overlay" id="overlay" onclick="closeSheet()"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="toast" id="toast"></div>
+  <input type="file" id="photoInput" accept="image/*" hidden>
+  <input type="file" id="backupInput" accept="application/json,.json" hidden>
+</div>
+
+<script>
+/* ============================================================================
+   Maria Pacheco · Agenda — app web (PWA). Tudo offline, nada sai do aparelho.
+   Dados: localStorage (registros) + IndexedDB (fotos).
+============================================================================ */
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+const pad = (n) => String(n).padStart(2, '0');
+const DAY = 86400000;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (c) => 'R$ ' + (c / 100).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const moneyShort = (c) => c >= 100000 ? 'R$ ' + (c / 100000).toFixed(1).replace('.', ',') + ' mil' : money(c);
+const fold = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+const WD = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const WDS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MO = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+const sod = (ts) => { const d = new Date(ts); d.setHours(0,0,0,0); return d.getTime(); };
+const eod = (ts) => sod(ts) + DAY - 1;
+const sow = (ts) => { const d = new Date(sod(ts)); const wd = (d.getDay() + 6) % 7; return d.getTime() - wd * DAY; };
+const eow = (ts) => sow(ts) + 7 * DAY - 1;
+const som = (ts) => { const d = new Date(ts); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
+const eom = (ts) => { const d = new Date(ts); return new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime() - 1; };
+const dm = (ts) => pad(new Date(ts).getDate()) + '/' + pad(new Date(ts).getMonth() + 1);
+const hhmm = (ts) => pad(new Date(ts).getHours()) + ':' + pad(new Date(ts).getMinutes());
+const fullDate = (ts) => WD[new Date(ts).getDay()] + ', ' + dm(ts);
+const sameDay = (a, b) => sod(a) === sod(b);
+const timeToTs = (dayTs, hhmmStr) => {
+  const [h, m] = String(hhmmStr || '09:00').split(':').map(Number);
+  const d = new Date(sod(dayTs)); d.setHours(h || 0, m || 0, 0, 0); return d.getTime();
+};
+const tsToTimeInput = (ts) => pad(new Date(ts).getHours()) + ':' + pad(new Date(ts).getMinutes());
+const dateInputValue = (ts) => { const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
+const fromDateInput = (v, baseTs) => { const [y, m, d] = v.split('-').map(Number); const h = new Date(baseTs); return new Date(y, m-1, d, h.getHours(), h.getMinutes()).getTime(); };
+const daysAgoLabel = (ts, now = Date.now()) => {
+  const d = Math.floor((sod(now) - sod(ts)) / DAY);
+  if (d <= 0) return 'hoje';
+  if (d === 1) return 'ontem';
+  if (d < 30) return 'há ' + d + ' dias';
+  const months = Math.floor(d / 30);
+  return 'há ' + months + (months === 1 ? ' mês' : ' meses');
+};
+const daysSince = (ts) => Math.floor((sod(Date.now()) - sod(ts)) / DAY);
+
+/* ---------------------------------- dados ---------------------------------- */
+const STORE_KEY = 'mp_agenda_v2';
+const esc45 = 45;
+
+const DEFAULT_SERVICES = [
+  {id: 1, name: 'Blindagem',          dur: 75,  price: 8000,  color: '#F2DFA0', active: true},
+  {id: 2, name: 'Alongamento',        dur: 150, price: 18000, color: '#F2C6D2', active: true},
+  {id: 3, name: 'Manutenção',         dur: 90,  price: 12000, color: '#D9C6EF', active: true},
+  {id: 4, name: 'Esmaltação em gel',  dur: 60,  price: 6000,  color: '#BFE0F2', active: true},
+  {id: 5, name: 'Banho em gel',       dur: 70,  price: 9000,  color: '#C7E6C3', active: true},
+  {id: 6, name: 'Troca de serviços',  dur: 60,  price: 7000,  color: '#F2B5B5', active: true}
+];
+
+const DEFAULT_TEMPLATES = {
+  reminder: 'Oi, {{primeiro_nome}}! Tudo bem? 💅\nSeu horário é {{dia_semana}}, {{data}}, às {{hora}}, com {{servico}}.\nQualquer coisa me chama. Beijos, {{profissional}}',
+  confirmation: 'Oi, {{primeiro_nome}}! Passando pra confirmar seu horário {{data}}, às {{hora}}.\nPosso confirmar? Beijos, {{profissional}}',
+  retorno: 'Oi, {{primeiro_nome}}! Faz {{dias}} que você não aparece por aqui 😊\nQuer marcar um horário essa semana? Beijos, {{profissional}}',
+  cobranca: 'Oi, {{primeiro_nome}}! Tudo bem?\nFicou pendente o valor de {{valor}} referente ao {{produto}} ({{data}}).\nQuando puder me acertar, tá bom? Obrigada! {{profissional}}',
+  thanks: 'Oi, {{primeiro_nome}}! Obrigada pela confiança hoje 💖\nQualquer coisa que precisar, me chama. Beijos, {{profissional}}'
+};
+const KIND_LABEL = {reminder: 'Lembrete', confirmation: 'Confirmação', retorno: 'Retorno', cobranca: 'Cobrança', thanks: 'Agradecimento'};
+
+function defaultState() {
+  const now = Date.now();
+  return {
+    v: 2,
+    dark: true,
+    pro: 'Maria Pacheco',
+    signature: 'Maria Pacheco · Nail Designer',
+    commission: 0,
+    commissionOnProducts: false,
+    clients: [], services: DEFAULT_SERVICES.map(s => ({...s})), appts: [], sales: [],
+    commits: [], costs: [], closings: [], templates: {...DEFAULT_TEMPLATES},
+    createdAt: now, lastExport: null, lastOpen: now
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultState();
+    const s = JSON.parse(raw);
+    const base = defaultState();
+    const merged = Object.assign(base, s);
+    merged.templates = Object.assign({...DEFAULT_TEMPLATES}, s.templates || {});
+    merged.services = Array.isArray(s.services) && s.services.length ? s.services : base.services;
+    merged.clients = Array.isArray(s.clients) ? s.clients : [];
+    merged.appts = Array.isArray(s.appts) ? s.appts : [];
+    merged.sales = Array.isArray(s.sales) ? s.sales : [];
+    merged.closings = Array.isArray(s.closings) ? s.closings : [];
+    merged.commits = Array.isArray(s.commits) ? s.commits : [];
+    merged.costs = Array.isArray(s.costs) ? s.costs : [];
+    return merged;
+  } catch (e) {
+    console.warn('não consegui ler os dados salvos', e);
+    return defaultState();
+  }
+}
+
+let state = loadState();
+state.day = sod(Date.now());
+state.ref = sod(Date.now());
+state.period = 'day';
+state.tab = 0;
+
+/* Nem todo navegador deixa gravar (ex.: prévia dentro de um iframe).
+   Detecta uma vez, para não mentir para a usuária. */
+const STORAGE_OK = (() => {
+  try { localStorage.setItem('__mp_t', '1'); localStorage.removeItem('__mp_t'); return true; }
+  catch (e) { return false; }
+})();
+
+let saveTimer = null;
+function save(now = false) {
+  if (!STORAGE_OK) return;
+  if (saveTimer) clearTimeout(saveTimer);
+  const run = () => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    catch (e) { toast('Armazenamento cheio: exporte um backup e libere espaço.'); }
+  };
+  if (now) run(); else saveTimer = setTimeout(run, 120);
+}
+
+const nextId = (list) => list.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
+const clientOf = (id) => state.clients.find(c => c.id === id) || {id: 0, name: 'Cliente', phone: '', prefs: '', notes: ''};
+const serviceOf = (id) => state.services.find(s => s.id === id) || {id: 0, name: 'Serviço', dur: 60, price: 0, color: '#C79AA6'};
+const initialOf = (name) => (String(name).trim()[0] || '?').toUpperCase();
+
+/* ---------------------------------- fotos ---------------------------------- */
+const photoCache = {};
+const idb = {
+  db: null,
+  open() {
+    return new Promise((resolve) => {
+      if (this.db) return resolve(this.db);
+      if (!window.indexedDB) return resolve(null);
+      const req = indexedDB.open('mp_photos', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('photos');
+      req.onsuccess = () => { this.db = req.result; resolve(this.db); };
+      req.onerror = () => resolve(null);
+    });
+  },
+  async run(mode, fn) {
+    const db = await this.open();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction('photos', mode);
+        const store = tx.objectStore('photos');
+        const req = fn(store);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  },
+  put(key, value) { return this.run('readwrite', (s) => s.put(value, key)); },
+  get(key) { return this.run('readonly', (s) => s.get(key)); },
+  del(key) { return this.run('readwrite', (s) => s.delete(key)); },
+  clear() { return this.run('readwrite', (s) => s.clear()); },
+  keys() { return this.run('readonly', (s) => s.getAllKeys()); }
+};
+
+async function photoSrc(key) {
+  if (!key) return null;
+  if (photoCache[key]) return photoCache[key];
+  const data = await idb.get(key);
+  if (data) photoCache[key] = data;
+  return data || null;
+}
+
+/** Redimensiona a foto antes de guardar (fica leve e o backup não explode). */
+function fileToDataURL(file, max = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('não consegui ler a foto'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('formato de imagem não suportado'));
+      img.onload = () => {
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/** Depois de cada render, coloca as fotos nos <img data-photo="chave">. */
+async function paintPhotos() {
+  const nodes = document.querySelectorAll('[data-photo]');
+  for (const node of nodes) {
+    const key = node.getAttribute('data-photo');
+    const src = await photoSrc(key);
+    if (src && node.isConnected && !node.querySelector('img')) {
+      node.innerHTML = '<img alt="" src="' + src + '">';
+    }
+  }
+}
+
+/* ---------------------------------- regras --------------------------------- */
+function apptsOn(dayTs) {
+  return state.appts.filter(a => sameDay(a.start, dayTs)).sort((a, b) => a.start - b.start);
+}
+function apptsOfClient(id) {
+  return state.appts.filter(a => a.clientId === id).sort((a, b) => b.start - a.start);
+}
+function salesOfClient(id) {
+  return state.sales.filter(s => s.clientId === id).sort((a, b) => b.date - a.date);
+}
+function isMissing(c) {
+  if (!c.last) return false;
+  return daysSince(c.last) > esc45;
+}
+function missingClients() {
+  return state.clients.filter(isMissing).sort((a, b) => a.last - b.last);
+}
+/* ---------------------------------- custos -------------------------------- */
+/* Custo = material/equipamento que ela compra para trabalhar.
+   Serve para saber quanto sobra no fim do período: recebido − custos. */
+const COST_CATEGORIES = ['Material', 'Equipamento', 'Deslocamento', 'Outros'];
+const COST_COLORS = {Material: '#E0B4A4', Equipamento: '#C9C2E8', Deslocamento: '#BFD8E8', Outros: '#D7CBBF'};
+
+const costTotal = (c) => (c.qty || 1) * (c.unit || 0);
+const costOf = (id) => state.costs.find(c => c.id === id) || null;
+function costsBetween(from, to) {
+  return state.costs.filter(c => c.date >= from && c.date <= to).sort((a, b) => b.date - a.date);
+}
+function costsOf(period, ref) {
+  const [from, to] = rangeOf(period, ref);
+  const list = costsBetween(from, to);
+  return {from, to, list, total: list.reduce((t, c) => t + costTotal(c), 0), count: list.length};
+}
+/** Produtos já cadastrados em custos: nome + último valor usado. */
+function costHistory() {
+  const map = new Map();
+  [...state.costs].sort((a, b) => b.date - a.date).forEach(c => {
+    const key = fold(c.product);
+    if (!key) return;
+    if (!map.has(key)) map.set(key, {name: c.product, price: c.unit, category: c.category || 'Material'});
+  });
+  return [...map.values()];
+}
+function suggestCostProducts(q) {
+  const all = costHistory();
+  const term = fold(q);
+  return (term ? all.filter(p => fold(p.name).includes(term)) : all).slice(0, 6);
+}
+
+/* ------------------------------ compromissos ------------------------------ */
+/* Compromisso = compromisso pessoal dela (curso, médica, comprar material).
+   Não é cliente, não entra no fechamento, não tem preço. Só ocupa o dia. */
+function commitsOn(dayTs) {
+  return state.commits
+    .filter(c => sameDay(c.day, dayTs))
+    .sort((a, b) => (a.time || '') .localeCompare(b.time || ''));
+}
+function hasCommit(dayTs) { return commitsOn(dayTs).length > 0; }
+function commitOf(id) { return state.commits.find(c => c.id === id) || null; }
+/** Junta atendimentos e compromissos na ordem do dia (compromisso sem hora vem primeiro). */
+function dayItems(dayTs) {
+  const items = [
+    ...apptsOn(dayTs).map(a => ({kind: 'appt', ts: a.start, data: a})),
+    ...commitsOn(dayTs).map(c => ({kind: 'commit', ts: c.time ? timeToTs(dayTs, c.time) : sod(dayTs) - 1, data: c}))
+  ];
+  return items.sort((a, b) => a.ts - b.ts);
+}
+
+function rangeOf(period, ref) {
+  if (period === 'week') return [sow(ref), eow(ref)];
+  if (period === 'month') return [som(ref), eom(ref)];
+  return [sod(ref), eod(ref)];
+}
+function closingOf(period, ref) {
+  const [from, to] = rangeOf(period, ref);
+  const done = state.appts.filter(a => a.status === 'done' && a.start >= from && a.start <= to);
+  const sales = state.sales.filter(s => s.date >= from && s.date <= to);
+  const servicesCents = done.reduce((t, a) => t + (a.price || 0), 0);
+  const productsCents = sales.reduce((t, s) => t + s.qty * s.unit, 0);
+  const receivableCents = sales.filter(s => !s.paid).reduce((t, s) => t + s.qty * s.unit, 0);
+  const base = servicesCents + (state.commissionOnProducts ? productsCents : 0);
+  const commissionCents = Math.round(base * (state.commission || 0) / 100);
+  const costList = costsBetween(from, to);
+  const costsCents = costList.reduce((t, c) => t + costTotal(c), 0);
+  const totalCents = servicesCents + productsCents;
+  return {
+    from, to, services: done.length, salesCount: sales.length, servicesCents, productsCents,
+    totalCents, receivableCents, commissionCents,
+    costsCents, costCount: costList.length, costList,
+    profitCents: totalCents - costsCents,
+    ticketCents: done.length ? Math.round(servicesCents / done.length) : 0,
+    done, sales
+  };
+}
+function findConflict(clientId, start, end, ignoreId) {
+  return state.appts.find(a =>
+    a.id !== ignoreId && a.status !== 'canceled' &&
+    start < a.end && a.start < end
+  ) || null;
+}
+function productHistory() {
+  const map = new Map();
+  [...state.sales].sort((a, b) => b.date - a.date).forEach(s => {
+    const key = fold(s.productName);
+    if (!key) return;
+    if (!map.has(key)) map.set(key, {name: s.productName, price: s.unit, count: 0});
+    map.get(key).count++;
+  });
+  return [...map.values()];
+}
+function suggestProducts(q) {
+  const all = productHistory();
+  const term = fold(q);
+  if (!term) return all.slice(0, 6);
+  return all.filter(p => fold(p.name).includes(term)).slice(0, 6);
+}
+
+/* ------------------------------- utilidades UI ------------------------------ */
+let toastTimer = null;
+function toast(msg) {
+  const node = $('#toast');
+  node.textContent = msg;
+  node.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.remove('show'), 2600);
+}
+function openSheet(html, opts) {
+  $('#sheet').classList.toggle('big', !!(opts && opts.big));
+  $('#sheet').innerHTML = '<div class="grab"></div>' + html;
+  $('#overlay').classList.add('show');
+  $('#sheet').classList.add('show');
+  setTimeout(() => { const f = $('#sheet input, #sheet textarea'); if (f) f.focus({preventScroll: true}); }, 260);
+}
+function closeSheet() {
+  $('#overlay').classList.remove('show');
+  $('#sheet').classList.remove('show', 'big');
+  setTimeout(() => { if (!$('#sheet').classList.contains('show')) $('#sheet').innerHTML = ''; }, 260);
+}
+function confirmSheet(title, text, okLabel, onOk, danger = false) {
+  openSheet(
+    '<h3>' + esc(title) + '</h3>' +
+    '<div style="font-size:13px;line-height:1.6;color:var(--muted);margin-bottom:18px">' + text + '</div>' +
+    '<div class="btnrow">' +
+      '<button class="btn ghost" onclick="closeSheet()">Cancelar</button>' +
+      '<button class="btn" id="confirmOk">' + esc(okLabel) + '</button>' +
+    '</div>'
+  );
+  $('#confirmOk').onclick = async () => { closeSheet(); await onOk(); };
+}
+async function copyText(text, msg) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  toast(msg || 'Copiado. Cole no WhatsApp.');
+}
+function heartSVG(size = 64) {
+  return '<svg class="heart" viewBox="0 0 100 104" width="' + size + '" height="' + Math.round(size * 1.04) + '" aria-hidden="true">' +
+    '<path d="M50 96S8 70 8 39C8 21 21 9 36 9c8 0 12 4 14 8 2-4 6-8 14-8 15 0 28 12 28 30 0 31-42 57-42 57z" ' +
+    'fill="rgba(199,154,166,.20)" stroke="#C79AA6" stroke-width="2.4"/></svg>';
+}
+function avatarHTML(client, size = 'av') {
+  const cls = size === 'big' ? 'bigavatar' : 'avatar';
+  const style = size === 'big' ? '' : '';
+  if (client.photo) return '<div class="' + cls + '" ' + style + ' data-photo="' + esc(client.photo) + '">' + initialOf(client.name) + '</div>';
+  return '<div class="' + cls + '" ' + style + '>' + initialOf(client.name) + '</div>';
+}
+
+/* --------------------------------- navegação -------------------------------- */
+const TABS = [
+  {key: 'agenda', label: 'Agenda', icon: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>'},
+  {key: 'clients', label: 'Clientes', icon: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-4 4.2-5.6 7.5-5.6S18.1 16 19.5 20"/>'},
+  {key: 'sales', label: 'Vendas', icon: '<path d="M4 8h16l-1.4 11.2A2 2 0 0 1 16.6 21H7.4a2 2 0 0 1-2-1.8L4 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'},
+  {key: 'costs', label: 'Custos', icon: '<path d="M6 3h12v18l-2.5-1.6L13 21l-2.5-1.6L8 21l-2-1.6z"/><path d="M9.5 8h5M9.5 12h5"/>'},
+  {key: 'closing', label: 'Fechamento', icon: '<path d="M5 20V10M12 20V4M19 20v-7"/>'},
+  {key: 'settings', label: 'Ajustes', icon: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2 1.2M17.8 15.3l2 1.2M4.2 16.5l2-1.2M17.8 8.7l2-1.2"/>'}
+];
+const FAB = {
+  agenda: {label: 'Agendar', fn: 'openNewAppt'},
+  clients: {label: 'Cliente', fn: 'openNewClient'},
+  sales: {label: 'Venda', fn: 'openNewSale'},
+  costs: {label: 'Custo', fn: 'openNewCost'},
+  closing: null,
+  settings: null
+};
+
+function renderTabbar() {
+  $('#tabbar').innerHTML = TABS.map((t, i) =>
+    '<button class="tab ' + (state.tab === i ? 'on' : '') + '" onclick="go(' + i + ')">' +
+      '<svg viewBox="0 0 24 24">' + t.icon + '</svg>' + t.label + '</button>'
+  ).join('');
+}
+function go(i) {
+  state.tab = i;
+  render();
+  $('#screen').scrollTop = 0;
+}
+function fabAction() {
+  const cfg = FAB[TABS[state.tab].key];
+  if (cfg) window[cfg.fn]();
+}
+function fabSecondAction() {
+  if (TABS[state.tab].key === 'agenda') openNewCommit(state.day);
+}
+
+/* ---------------------------------- render --------------------------------- */
+function render() {
+  const tabKey = TABS[state.tab].key;
+  document.body.classList.toggle('light', !state.dark);
+  const subs = {agenda: 'AGENDA', clients: 'CLIENTES', sales: 'VENDAS', costs: 'CUSTOS',
+    closing: 'FECHAMENTO', settings: 'AJUSTES'};
+  $('#appbarSub').textContent = subs[tabKey] || 'NAIL DESIGNER';
+  const fab = FAB[tabKey];
+  const fabEl = $('#fab');
+  if (fab) { fabEl.hidden = false; $('#fabLabel').textContent = fab.label; } else { fabEl.hidden = true; }
+  // "+ Compromisso" só faz sentido na agenda
+  const fab2 = $('#fab2');
+  if (fab2) fab2.hidden = tabKey !== 'agenda';
+  const views = {agenda: screenAgenda, clients: screenClients, sales: screenSales, costs: screenCosts,
+    closing: screenClosing, settings: screenSettings};
+  const warn = STORAGE_OK ? '' :
+    '<div class="banner" style="cursor:default;margin-bottom:12px"><svg viewBox="0 0 24 24">' +
+    '<path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>' +
+    '<span><b>Modo prévia:</b> aqui os dados não são salvos. No iPhone, com o app instalado, tudo fica guardado.</span></div>';
+  $('#screen').innerHTML = warn + views[tabKey]();
+  renderTabbar();
+  paintPhotos();
+}
+
+/* ---------------------------------- agenda --------------------------------- */
+let calOpen = true;
+function toggleCal() { calOpen = !calOpen; render(); }
+
+/** Mês inteiro, semana começando na segunda (igual ao fechamento semanal). */
+function shiftMonth(dir) {
+  const d = new Date(state.day);
+  const day = d.getDate();
+  const target = new Date(d.getFullYear(), d.getMonth() + dir, 1);
+  const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(day, last));
+  state.day = sod(target.getTime());
+  render();
+}
+
+function monthCalendar() {
+  const sel = new Date(state.day);
+  const monthStart = new Date(sel.getFullYear(), sel.getMonth(), 1).getTime();
+  const offset = (new Date(monthStart).getDay() + 6) % 7;      // segunda = coluna 0
+  const daysInMonth = new Date(sel.getFullYear(), sel.getMonth() + 1, 0).getDate();
+
+  let cells;
+  if (calOpen) {
+    const total = Math.ceil((offset + daysInMonth) / 7) * 7;
+    const first = sod(monthStart - offset * DAY);
+    cells = Array.from({length: total}, (_, i) => first + i * DAY);
+  } else {
+    const wStart = sow(state.day);
+    cells = Array.from({length: 7}, (_, i) => wStart + i * DAY);
+  }
+
+  const head = '<div class="calhead">' +
+    '<button class="calnav" onclick="shiftMonth(-1)" aria-label="mês anterior">‹</button>' +
+    '<button class="calmonth' + (calOpen ? '' : ' closed') + '" onclick="toggleCal()">' +
+      MO[sel.getMonth()].replace(/^./, (m) => m.toUpperCase()) + ' de ' + sel.getFullYear() +
+      '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>' +
+    '</button>' +
+    '<button class="calnav" onclick="shiftMonth(1)" aria-label="próximo mês">›</button>' +
+  '</div>';
+
+  const dow = '<div class="caldow">' +
+    ['S','T','Q','Q','S','S','D'].map((d) => '<span>' + d + '</span>').join('') +
+  '</div>';
+
+  const selRow = Math.floor(cells.findIndex((ts) => sameDay(ts, state.day)) / 7);
+  const grid = '<div class="calgrid">' + cells.map((ts, idx) => {
+    const inMonth = new Date(ts).getMonth() === sel.getMonth();
+    const cls = ['calcell'];
+    if (!inMonth) cls.push('out');
+    if (Math.floor(idx / 7) === selRow) cls.push('inrow');
+    if (sameDay(ts, state.day)) cls.push('sel');
+    if (sameDay(ts, Date.now())) cls.push('today');
+    if (commitsOn(ts).length) cls.push('hasc');
+    // linhas coloridas embaixo do número, na ordem do dia: compromisso em vermelho,
+    // atendimento com a cor do serviço
+    const bars = dayItems(ts)
+      .filter((i) => !(i.kind === 'appt' && i.data.status === 'canceled'))
+      .slice(0, 3)
+      .map((i) => i.kind === 'commit' ? '#D24B4B' : serviceOf(i.data.serviceId).color)
+      .map((c) => '<i style="background:' + esc(c) + '"></i>')
+      .join('');
+    return '<button class="' + cls.join(' ') + '" onclick="pickDay(' + ts + ')">' +
+      '<span class="num">' + new Date(ts).getDate() + '</span>' +
+      '<span class="bars">' + bars + '</span></button>';
+  }).join('') + '</div>';
+
+  return head + dow + grid;
+}
+
+function screenAgenda() {
+  const list = apptsOn(state.day);
+  const commits = commitsOn(state.day);
+  const total = list.filter(a => a.status !== 'canceled').reduce((t, a) => t + (a.price || 0), 0);
+  let html = monthCalendar();
+  if (!sameDay(state.day, Date.now())) {
+    html += '<button class="chip" style="margin:0 0 8px" onclick="pickDay(' + sod(Date.now()) + ')">Voltar para hoje</button>';
+  }
+  const resumo = [];
+  if (list.length) resumo.push(list.length + (list.length === 1 ? ' atendimento' : ' atendimentos') + ' · ' + money(total));
+  if (commits.length) resumo.push(commits.length + (commits.length === 1 ? ' compromisso' : ' compromissos'));
+  html += '<div class="dayline"><b>' + esc(fullDate(state.day)) + '</b>' +
+    '<span>' + (resumo.length ? resumo.join(' · ') : 'dia livre') + '</span></div>';
+  if (!list.length && !commits.length) {
+    html += '<div class="empty">' + heartSVG() +
+      (state.clients.length
+        ? 'Nada marcado neste dia.<br>Toque em <b>+ Agendar</b> para uma cliente<br>ou em <b>+ Compromisso</b> para algo seu.'
+        : 'Comece cadastrando uma cliente<br>no <b>+ Cliente</b> aqui embaixo.<br><br>Ou marque um <b>Compromisso</b> seu.') +
+      '</div>';
+    return html;
+  }
+  html += dayItems(state.day).map(item => {
+    if (item.kind === 'commit') {
+      const c = item.data;
+      return '<div class="appt commit" onclick="openCommit(' + c.id + ')">' +
+        '<div class="time">' + (c.time ? c.time : '—') + '<small>' + (c.time ? 'compromisso' : 'dia todo') + '</small></div>' +
+        '<div class="who"><b>' + esc(c.text) + '</b><span class="tag">Compromisso</span></div></div>';
+    }
+    return apptCard(item.data);
+  }).join('');
+  return html;
+}
+function apptCard(a) {
+  const c = clientOf(a.clientId);
+  const s = serviceOf(a.serviceId);
+  const statusLabel = {scheduled: 'Agendado', done: 'Concluído', canceled: 'Cancelado', noshow: 'Não veio'}[a.status] || '';
+  return '<div class="appt ' + (a.status === 'done' ? 'done' : '') + '" style="border-left-color:' + esc(s.color) + '" onclick="openAppt(' + a.id + ')">' +
+    '<div class="time">' + hhmm(a.start) + '<small>' + hhmm(a.end) + '</small></div>' +
+    '<div class="who"><b>' + esc(c.name) + '</b><span>' + esc(s.name) + '</span>' +
+      '<span class="pill ' + a.status + '">' + statusLabel + '</span></div>' +
+    '<div class="right"><b>' + money(a.price || 0) + '</b></div></div>';
+}
+function pickDay(ts) { state.day = sod(ts); render(); }
+
+/* --------------------------------- clientes -------------------------------- */
+let clientQuery = '';
+function screenClients() {
+  const missing = missingClients();
+  const q = fold(clientQuery);
+  const list = state.clients
+    .filter(c => !q || fold(c.name).includes(q) || fold(c.phone).includes(q) || fold(c.prefs).includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  let html = '';
+  if (!state.clients.length) {
+    html += '<div class="empty">' + heartSVG() + 'Nenhuma cliente cadastrada ainda.<br>Toque em <b>+ Cliente</b> para começar.</div>';
+    return html;
+  }
+  html += '<div class="searchwrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>' +
+    '<input class="search" type="text" placeholder="Buscar por nome, telefone ou preferência" value="' + esc(clientQuery) + '" oninput="setClientQuery(this.value)"></div>';
+  if (missing.length) {
+    html += '<button class="banner" onclick="openMissing()">' +
+      '<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>' +
+      '<span>' + missing.length + (missing.length === 1 ? ' cliente sem vir' : ' clientes sem vir') + ' há mais de ' + esc45 + ' dias</span>' +
+      '<svg viewBox="0 0 24 24" style="stroke:var(--nude)"><path d="M9 6l6 6-6 6"/></svg></button>';
+  }
+  if (!list.length) {
+    html += '<div class="empty">Nada encontrado para “' + esc(clientQuery) + '”.</div>';
+    return html;
+  }
+  html += list.map(c => {
+    const visits = apptsOfClient(c.id).filter(a => a.status === 'done').length;
+    const sub = c.last ? 'Última visita ' + daysAgoLabel(c.last) : 'Sem atendimento ainda';
+    return '<button class="row" onclick="openClient(' + c.id + ')">' + avatarHTML(c) +
+      '<div class="txt"><b>' + esc(c.name) + '</b><span>' + esc(sub) + '</span></div>' +
+      (isMissing(c) ? '<span class="dot"></span>' : '<span style="font-size:11px;color:var(--muted)">' + visits + '×</span>') +
+      '</button>';
+  }).join('');
+  return html;
+}
+function setClientQuery(v) {
+  clientQuery = v;
+  const el = $('#screen');
+  const top = el.scrollTop;
+  render();
+  el.scrollTop = top;
+  const input = el.querySelector('.search');
+  if (input) { input.focus({preventScroll: true}); input.setSelectionRange(v.length, v.length); }
+}
+function openMissing() {
+  const list = missingClients();
+  const body = list.length ? list.map(c =>
+    '<div class="histrow"><div class="l"><b>' + esc(c.name) + '</b>' +
+      '<span>Última visita ' + daysAgoLabel(c.last) + ' · ' + daysSince(c.last) + ' dias</span></div>' +
+      '<div class="r"><button class="chip" onclick="closeSheet();openMessage(' + c.id + ',\'retorno\')">Mensagem</button></div></div>'
+  ).join('') : '<div class="empty">' + heartSVG(48) + 'Todas em dia. Nenhuma cliente sumida. 💅</div>';
+  openSheet('<h3>Clientes sumidas</h3>' +
+    '<div style="font-size:12px;color:var(--muted);margin:-6px 0 14px;line-height:1.5">' +
+    'Quem não aparece há mais de ' + esc45 + ' dias, da mais antiga para a mais recente.</div>' + body);
+}
+
+/* ------------------------------- ficha cliente ------------------------------ */
+function openClient(id) {
+  const c = clientOf(id);
+  const appts = apptsOfClient(id);
+  const sales = salesOfClient(id);
+  const done = appts.filter(a => a.status === 'done');
+  const spentServices = done.reduce((t, a) => t + (a.price || 0), 0);
+  const spentProducts = sales.reduce((t, s) => t + s.qty * s.unit, 0);
+  let html = '<h3 style="display:none">Ficha</h3>' +
+    '<div class="heroclient">' +
+      '<div style="position:relative" onclick="choosePhoto(' + id + ')">' + avatarHTML(c, 'big') +
+        '<span class="camtag"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg></span>' +
+      '</div>' +
+      '<div style="font-size:17px;font-weight:700;text-align:center">' + esc(c.name) + '</div>' +
+      (c.phone ? '<a href="tel:' + esc(c.phone.replace(/[^\d+]/g, '')) + '" style="font-size:13px;color:var(--rose);text-decoration:none">' + esc(c.phone) + '</a>' : '<span style="font-size:12px;color:var(--muted)">sem telefone</span>') +
+      '<div style="font-size:11.5px;color:var(--muted)">' + (c.last ? 'Última visita ' + daysAgoLabel(c.last) : 'Nenhum atendimento registrado') + '</div>' +
+      (isMissing(c) ? '<div style="font-size:11.5px;color:var(--nude)">Sem vir há ' + daysSince(c.last) + ' dias — hora de chamar 💛</div>' : '') +
+    '</div>';
+
+  html += '<div class="stats">' +
+    '<div class="stat"><small>Atendimentos</small><b>' + done.length + '</b></div>' +
+    '<div class="stat alt"><small>Total gasto</small><b>' + money(spentServices + spentProducts) + '</b></div>' +
+  '</div>';
+
+  if (c.prefs) html += '<div class="section">PREFERÊNCIAS</div><div class="info"><div>' + esc(c.prefs) + '</div></div>';
+  if (c.notes) html += '<div class="section">OBSERVAÇÕES</div><div class="info"><div>' + esc(c.notes) + '</div></div>';
+
+  html += '<div class="btnrow">' +
+    '<button class="btn ghost" onclick="openEditClient(' + id + ')">Editar</button>' +
+    '<button class="btn" onclick="openMessage(' + id + ')">Mensagem</button>' +
+  '</div>';
+
+  html += '<div class="section">ATENDIMENTOS</div>';
+  html += appts.length ? appts.map(a => {
+    const s = serviceOf(a.serviceId);
+    const st = {scheduled: 'agendado', done: 'concluído', canceled: 'cancelado', noshow: 'não veio'}[a.status];
+    return '<div class="histrow"><div class="l"><b>' + esc(s.name) + '</b><span>' + dm(a.start) + '/' + new Date(a.start).getFullYear() + ' · ' + hhmm(a.start) + ' · ' + st + '</span></div>' +
+      '<div class="r"><b>' + money(a.price || 0) + '</b></div></div>';
+  }).join('') : '<div class="empty" style="padding:20px">Nenhum atendimento ainda.</div>';
+
+  if (sales.length) {
+    html += '<div class="section">COMPRAS</div>' + sales.map(s =>
+      '<div class="histrow"><div class="l"><b>' + esc(s.productName) + '</b><span>' + dm(s.date) + ' · ' + (s.paid ? 'pago' : 'a receber') + '</span></div>' +
+      '<div class="r"><b>' + money(s.qty * s.unit) + '</b><span>' + s.qty + '×</span></div></div>').join('');
+  }
+
+  html += '<div class="btnrow" style="margin-top:18px">' +
+    '<button class="btn danger" onclick="askDeleteClient(' + id + ')">Apagar cliente</button></div>';
+  openSheet(html);
+}
+function choosePhoto(id) {
+  const input = $('#photoInput');
+  input.value = '';
+  input.onchange = async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+      const data = await fileToDataURL(file);
+      const key = 'c' + id + '_' + Date.now();
+      const c = clientOf(id);
+      if (c.photo) { await idb.del(c.photo); delete photoCache[c.photo]; }
+      await idb.put(key, data);
+      photoCache[key] = data;
+      c.photo = key;
+      save(true);
+      if (state.tab === 1) render();
+      openClient(id);
+      toast('Foto salva.');
+    } catch (e) { toast('Não consegui salvar a foto: ' + e.message); }
+  };
+  input.click();
+}
+function openEditClient(id) {
+  const c = clientOf(id);
+  openSheet('<h3>Editar cliente</h3>' +
+    '<div class="field"><label>NOME</label><input type="text" id="ecName" value="' + esc(c.name) + '"></div>' +
+    '<div class="field"><label>WHATSAPP / TELEFONE</label><input type="text" id="ecPhone" value="' + esc(c.phone || '') + '" inputmode="tel"></div>' +
+    '<div class="field"><label>PREFERÊNCIAS</label><textarea id="ecPrefs" rows="2" placeholder="formato, cor, técnica que ela gosta…">' + esc(c.prefs || '') + '</textarea></div>' +
+    '<div class="field"><label>OBSERVAÇÕES</label><textarea id="ecNotes" rows="3" placeholder="alergias, cutícula sensível, se conversa muito…">' + esc(c.notes || '') + '</textarea></div>' +
+    '<button class="btn wide" onclick="saveClientEdit(' + id + ')">Salvar</button>' +
+    (c.photo ? '<button class="btn ghost wide" onclick="removePhoto(' + id + ')">Remover foto</button>' : ''));
+}
+function saveClientEdit(id) {
+  const c = clientOf(id);
+  const name = $('#ecName').value.trim();
+  if (!name) { toast('O nome não pode ficar vazio.'); return; }
+  c.name = name;
+  c.phone = $('#ecPhone').value.trim();
+  c.prefs = $('#ecPrefs').value.trim();
+  c.notes = $('#ecNotes').value.trim();
+  save(true); render(); openClient(id); toast('Ficha atualizada.');
+}
+async function removePhoto(id) {
+  const c = clientOf(id);
+  if (c.photo) { await idb.del(c.photo); delete photoCache[c.photo]; c.photo = null; }
+  save(true); render(); openClient(id); toast('Foto removida.');
+}
+function askDeleteClient(id) {
+  const c = clientOf(id);
+  confirmSheet('Apagar ' + c.name + '?', 'Some a ficha, o histórico de atendimentos e as compras dela. <b>Não dá para desfazer.</b>', 'Apagar', async () => {
+    await idb.del(c.photo);
+    state.clients = state.clients.filter(x => x.id !== id);
+    state.appts = state.appts.filter(a => a.clientId !== id);
+    state.sales = state.sales.filter(s => s.clientId !== id);
+    save(true); render(); toast('Cliente apagada.');
+  }, true);
+}
+function openNewClient() {
+  openSheet('<h3>Nova cliente</h3>' +
+    '<div class="field"><label>NOME</label><input type="text" id="ncName" placeholder="Nome completo"></div>' +
+    '<div class="field"><label>WHATSAPP / TELEFONE</label><input type="text" id="ncPhone" placeholder="(42) 99999-9999" inputmode="tel"></div>' +
+    '<div class="field"><label>PREFERÊNCIAS</label><textarea id="ncPrefs" rows="2" placeholder="formato, cor, técnica que ela gosta…"></textarea></div>' +
+    '<div class="field"><label>OBSERVAÇÕES</label><textarea id="ncNotes" rows="2" placeholder="alergias, cutícula sensível, se conversa muito…"></textarea></div>' +
+    '<button class="btn wide" onclick="saveNewClient()">Cadastrar cliente</button>');
+}
+function saveNewClient() {
+  const name = $('#ncName').value.trim();
+  if (!name) { toast('Digite o nome da cliente.'); return; }
+  const client = {
+    id: nextId(state.clients), name,
+    phone: $('#ncPhone').value.trim(),
+    prefs: $('#ncPrefs').value.trim(),
+    notes: $('#ncNotes').value.trim(),
+    photo: null, last: null, createdAt: Date.now()
+  };
+  state.clients.push(client);
+  save(true); closeSheet(); render(); toast('Cliente cadastrada.');
+}
+
+/* ------------------------- compromisso (agenda) ---------------------------- */
+function openNewCommit(dayTs, id) {
+  const c = id ? commitOf(id) : null;
+  const day = c ? c.day : (dayTs || state.day);
+  openSheet(
+    '<h3>' + (c ? 'Editar compromisso' : 'Novo compromisso') + '</h3>' +
+    '<div style="font-size:12px;color:var(--muted);margin:-8px 0 14px">Compromisso seu (curso, médica, material). ' +
+      'Não entra no fechamento e não precisa de cliente.</div>' +
+    '<div class="twocol">' +
+      '<div class="field"><label>DIA</label><input type="date" id="cmDate" value="' + dateInputValue(day) + '"></div>' +
+      '<div class="field"><label>HORA (opcional)</label><input type="time" id="cmTime" value="' + (c && c.time ? c.time : '') + '"></div>' +
+    '</div>' +
+    '<div class="field" style="margin-top:4px"><label>O QUE É O COMPROMISSO</label>' +
+      '<textarea id="cmText" class="bigtext" placeholder="Ex.: curso de alongamento das 9h às 17h, consulta médica, comprar materiais no centro…">' +
+      esc(c ? c.text : '') + '</textarea></div>' +
+    '<button class="btn wide" onclick="saveCommit(' + (c ? c.id : 'null') + ')">' +
+      (c ? 'Salvar alterações' : 'Salvar compromisso') + '</button>' +
+    (c ? '<button class="btn danger wide" onclick="askDeleteCommit(' + c.id + ')">Apagar compromisso</button>' : ''),
+    {big: true});
+}
+function saveCommit(id) {
+  const text = $('#cmText').value.trim();
+  if (!text) { toast('Escreva qual é o compromisso.'); return; }
+  const day = sod(fromDateInput($('#cmDate').value, state.day));
+  const time = $('#cmTime').value || null;
+  if (id) {
+    Object.assign(commitOf(id), {text, day, time});
+  } else {
+    state.commits.push({id: nextId(state.commits), text, day, time, createdAt: Date.now()});
+  }
+  state.day = day;
+  save(true); closeSheet(); render();
+  toast(id ? 'Compromisso atualizado.' : 'Compromisso marcado.');
+}
+function openCommit(id) {
+  const c = commitOf(id);
+  if (!c) return;
+  openSheet(
+    '<h3>Compromisso</h3>' +
+    '<div class="info" style="display:block;padding:16px">' +
+      '<small>' + esc(fullDate(c.day)) + (c.time ? ' · ' + esc(c.time) : ' · dia todo') + '</small>' +
+      '<div style="font-size:17px;line-height:1.5;margin-top:8px;white-space:pre-wrap">' + esc(c.text) + '</div>' +
+    '</div>' +
+    '<div class="btnrow" style="margin-top:12px">' +
+      '<button class="btn ghost" onclick="openNewCommit(null,' + c.id + ')">Editar</button>' +
+      '<button class="btn danger" onclick="askDeleteCommit(' + c.id + ')">Apagar</button>' +
+    '</div>',
+    {big: true});
+}
+function askDeleteCommit(id) {
+  const c = commitOf(id);
+  if (!c) return;
+  confirmSheet('Apagar compromisso?', esc(c.text), 'Apagar', () => {
+    state.commits = state.commits.filter(x => x.id !== id);
+    save(true); closeSheet(); render(); toast('Compromisso apagado.');
+  }, true);
+}
+
+/* ---------------------------------- vendas --------------------------------- */
+function screenSales() {
+  const today = closingOf('day', Date.now());
+  const month = closingOf('month', Date.now());
+  const sales = [...state.sales].sort((a, b) => b.date - a.date).slice(0, 40);
+  let html = '<div class="stats">' +
+    '<div class="stat"><small>Produtos hoje</small><b>' + money(today.productsCents) + '</b></div>' +
+    '<div class="stat alt"><small>Produtos no mês</small><b>' + money(month.productsCents) + '</b></div></div>';
+  if (today.receivableCents) {
+    html += '<button class="banner" onclick="go(4)">' +
+      '<svg viewBox="0 0 24 24"><path d="M12 3v18M6 8h9a3 3 0 0 1 0 6H7"/></svg>' +
+      '<span>A receber: <b>' + money(today.receivableCents) + '</b> (hoje)</span></button>';
+  }
+  if (!sales.length) {
+    html += '<div class="empty">' + heartSVG() + 'Nenhuma venda registrada.<br>Toque em <b>+ Venda</b> para lançar um produto.</div>';
+    return html;
+  }
+  html += '<div class="section">ÚLTIMAS VENDAS</div>';
+  html += sales.map(s => {
+    const c = clientOf(s.clientId);
+    const paid = s.paid;
+    return '<div class="row" onclick="openSale(' + s.id + ')">' +
+      '<div class="txt"><b>' + esc(s.productName) + '</b>' +
+      '<span>' + dm(s.date) + ' · ' + esc(c.name || '—') + ' · ' + esc(s.pay || '—') + (s.qty > 1 ? ' · ' + s.qty + '×' : '') + '</span></div>' +
+      '<div style="text-align:right;white-space:nowrap"><b style="font-size:13.5px">' + money(s.qty * s.unit) + '</b>' +
+      '<div><span class="pill ' + (paid ? 'done' : 'noshow') + '" style="margin-top:2px">' + (paid ? 'pago' : 'a receber') + '</span></div></div>' +
+      '</div>';
+  }).join('');
+  return html;
+}
+function openSale(id) {
+  const s = state.sales.find(x => x.id === id);
+  if (!s) return;
+  const c = clientOf(s.clientId);
+  openSheet('<h3>Venda</h3>' +
+    '<div class="info" style="margin-bottom:8px"><div><b>' + esc(s.productName) + '</b><small>' + dm(s.date) + ' · ' + esc(c.name) + '</small></div><div><b>' + money(s.qty * s.unit) + '</b></div></div>' +
+    '<div class="switchrow"><div><div class="t">Pagamento</div><div class="s">' + (s.paid ? 'recebido' : 'ainda a receber') + '</div></div>' +
+      '<button class="sw ' + (s.paid ? 'on' : '') + '" onclick="togglePaid(' + id + ')"><i></i></button></div>' +
+    '<div class="btnrow" style="margin-top:6px"><button class="btn danger" onclick="askDeleteSale(' + id + ')">Apagar venda</button></div>');
+}
+function togglePaid(id) {
+  const s = state.sales.find(x => x.id === id);
+  if (!s) return;
+  s.paid = !s.paid;
+  save(true); render(); openSale(id);
+  toast(s.paid ? 'Marcada como paga.' : 'Marcada como a receber.');
+}
+function askDeleteSale(id) {
+  confirmSheet('Apagar venda?', 'A venda sai do fechamento e das compras da cliente.', 'Apagar', () => {
+    state.sales = state.sales.filter(s => s.id !== id);
+    save(true); render(); toast('Venda apagada.');
+  }, true);
+}
+function openNewSale(preset) {
+  if (!state.clients.length) { toast('Cadastre uma cliente antes de lançar venda.'); openNewClient(); return; }
+  const suggestions = productHistory().slice(0, 6);
+  const suggestionsHtml = suggestions.length
+    ? '<div class="suggrow"><span class="lbl">já vendidos:</span>' +
+      suggestions.map(p => '<button class="chip" onclick="pickSuggestion(\'' + esc(p.name).replace(/'/g, "\\'") + '\',' + p.price + ')">' +
+        esc(p.name) + '<i>' + money(p.price) + '</i></button>').join('') + '</div>'
+    : '';
+  openSheet('<h3>Nova venda</h3>' +
+    '<div class="field"><label>PRODUTO</label><input type="text" id="snProduct" placeholder="Ex.: Perfume Floratta Red" oninput="refreshSuggest(this.value)" autocomplete="off"></div>' +
+    '<div id="suggBox">' + suggestionsHtml + '</div>' +
+    '<div class="twocol">' +
+      '<div class="field"><label>VALOR UNITÁRIO</label><input type="text" id="snPrice" placeholder="0,00" inputmode="decimal" oninput="calcSaleTotal()"></div>' +
+      '<div class="field"><label>QTD</label><div class="qty"><button onclick="stepQty(-1)">−</button><b id="snQty">1</b><button onclick="stepQty(1)">+</button></div></div>' +
+    '</div>' +
+    '<div class="field"><label>CLIENTE</label><select id="snClient">' +
+      state.clients.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))
+        .map(c => '<option value="' + c.id + '"' + (preset && preset.clientId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') +
+    '</select></div>' +
+    '<div class="field"><label>PAGAMENTO</label><select id="snPay"><option>Pix</option><option>Dinheiro</option><option>Débito</option><option>Crédito</option></select></div>' +
+    '<div class="switchrow"><div><div class="t">Já foi pago</div><div class="s">desligue para ficar “a receber”</div></div>' +
+      '<button class="sw on" id="snPaid" onclick="this.classList.toggle(\'on\')"><i></i></button></div>' +
+    '<div class="total"><span>Total</span><b id="snTotal">R$ 0,00</b></div>' +
+    '<button class="btn wide" onclick="saveSale()">Lançar venda</button>');
+  window._saleQty = 1;
+}
+function refreshSuggest(q) {
+  const list = suggestProducts(q);
+  const box = $('#suggBox');
+  if (!box) return;
+  box.innerHTML = list.length
+    ? '<div class="suggrow"><span class="lbl">já vendidos:</span>' +
+      list.map(p => '<button class="chip" onclick="pickSuggestion(\'' + esc(p.name).replace(/'/g, "\\'") + '\',' + p.price + ')">' +
+        esc(p.name) + '<i>' + money(p.price) + '</i></button>').join('') + '</div>'
+    : '';
+}
+function pickSuggestion(name, price) {
+  $('#snProduct').value = name;
+  $('#snPrice').value = (price / 100).toFixed(2).replace('.', ',');
+  refreshSuggest(name);
+  calcSaleTotal();
+}
+function stepQty(d) {
+  window._saleQty = Math.max(1, Math.min(99, (window._saleQty || 1) + d));
+  $('#snQty').textContent = window._saleQty;
+  calcSaleTotal();
+}
+function parseMoney(text) {
+  const digits = String(text || '').replace(/[^\d]/g, '');
+  return digits ? parseInt(digits, 10) : 0;
+}
+function calcSaleTotal() {
+  const unit = parseMoney($('#snPrice').value);
+  const total = unit * (window._saleQty || 1);
+  const node = $('#snTotal');
+  if (node) node.textContent = money(total);
+}
+function saveSale() {
+  const productName = $('#snProduct').value.trim();
+  const unit = parseMoney($('#snPrice').value);
+  if (!productName) { toast('Digite o nome do produto.'); return; }
+  if (!unit) { toast('Digite o valor.'); return; }
+  state.sales.push({
+    id: nextId(state.sales), clientId: Number($('#snClient').value), productName,
+    qty: window._saleQty || 1, unit, date: Date.now(),
+    pay: $('#snPay').value, paid: $('#snPaid').classList.contains('on')
+  });
+  save(true); closeSheet(); render(); toast('Venda lançada.');
+}
+
+/* ---------------------------------- custos --------------------------------- */
+let costFilter = 'month';
+function setCostFilter(f) { costFilter = f; render(); }
+
+function screenCosts() {
+  const now = Date.now();
+  const thisMonth = costsOf('month', now);
+  const all = state.costs.reduce((t, c) => t + costTotal(c), 0);
+  const list = costFilter === 'all'
+    ? [...state.costs].sort((a, b) => b.date - a.date)
+    : costsBetween(thisMonth.from, thisMonth.to);
+  const shown = list.reduce((t, c) => t + costTotal(c), 0);
+
+  const monthClosing = closingOf('month', now);
+  const sobrou = monthClosing.totalCents - thisMonth.total;
+  let html = '<div class="stats">' +
+    '<div class="stat"><small>' + (costFilter === 'all' ? 'Todos os custos' : 'Custos do mês') + '</small><b>' + money(shown) + '</b></div>' +
+    '<div class="stat alt"><small>Sobrou no mês</small><b style="color:' + (sobrou >= 0 ? '#9dc09a' : '#e08a8a') + '">' + money(sobrou) + '</b></div>' +
+  '</div>' +
+  '<div style="font-size:11px;color:var(--muted);margin:-4px 4px 10px">' +
+    'Recebido ' + money(monthClosing.totalCents) + ' − custos ' + money(thisMonth.total) + '. ' +
+    'Total de custos desde sempre: ' + money(all) + '.</div>';
+
+  html += '<div class="seg">' +
+    '<button class="' + (costFilter === 'month' ? 'on' : '') + '" onclick="setCostFilter(\'month\')">Este mês</button>' +
+    '<button class="' + (costFilter === 'all' ? 'on' : '') + '" onclick="setCostFilter(\'all\')">Tudo</button>' +
+  '</div>';
+
+  if (!state.costs.length) {
+    html += '<div class="empty">' + heartSVG() +
+      'Nenhum custo cadastrado.<br>Toque em <b>+ Custo</b> para lançar o que você compra<br>(gel, lixa, pincel, material novo…).' +
+      '<br><br><span style="font-size:11.5px">O custo não tira dinheiro das vendas: ele aparece no Fechamento como gasto do período.</span></div>';
+    return html;
+  }
+  if (!list.length) {
+    html += '<div class="empty">Nenhum custo lançado ' + (costFilter === 'all' ? '' : 'neste mês') + '.<br><br>' +
+      '<button class="chip" onclick="setCostFilter(\'all\')">Ver todos</button></div>';
+    return html;
+  }
+
+  html += '<div class="section">' + (costFilter === 'all' ? 'TODOS OS CUSTOS' : 'LANÇADOS NESTE MÊS') + '</div>';
+  html += list.map(c => {
+    const cat = c.category || 'Material';
+    const cor = COST_COLORS[cat] || COST_COLORS.Outros;
+    return '<button class="row" onclick="openCost(' + c.id + ')">' +
+      '<span class="catdot" style="background:' + cor + '"></span>' +
+      '<div class="txt"><b>' + esc(c.product) + '</b>' +
+      '<span>' + dm(c.date) + ' · ' + esc(cat) + ((c.qty || 1) > 1 ? ' · ' + c.qty + '×' : '') + '</span></div>' +
+      '<div style="text-align:right;white-space:nowrap"><b style="font-size:13.5px">' + money(costTotal(c)) + '</b></div>' +
+      '</button>';
+  }).join('');
+  return html;
+}
+
+function openNewCost(id) {
+  const c = id ? costOf(id) : null;
+  const sugestoes = costHistory().slice(0, 6);
+  const chips = sugestoes.length
+    ? '<div class="suggrow"><span class="lbl">já comprados:</span>' +
+      sugestoes.map(p => '<button class="chip" onclick="pickCostSuggestion(\'' + esc(p.name).replace(/'/g, "\\'") + '\',' + p.price + ',\'' + esc(p.category) + '\')">' +
+        esc(p.name) + '<i>' + money(p.price) + '</i></button>').join('') + '</div>'
+    : '';
+  openSheet('<h3>' + (c ? 'Editar custo' : 'Novo custo') + '</h3>' +
+    '<div style="font-size:12px;color:var(--muted);margin:-8px 0 14px">O que você comprou para trabalhar. ' +
+      'Entra no Fechamento como gasto do período.</div>' +
+    '<div class="field"><label>PRODUTO</label>' +
+      '<input type="text" id="ctProduct" value="' + esc(c ? c.product : '') + '" placeholder="Ex.: Gel construtor, lixa 180, pincel" oninput="refreshCostSuggest(this.value)" autocomplete="off"></div>' +
+    '<div id="costSuggBox">' + chips + '</div>' +
+    '<div class="twocol">' +
+      '<div class="field"><label>VALOR (UNIDADE)</label><input type="text" id="ctPrice" inputmode="decimal" placeholder="0,00" value="' + (c ? (c.unit / 100).toFixed(2).replace('.', ',') : '') + '" oninput="calcCostTotal()"></div>' +
+      '<div class="field"><label>QTD</label><div class="qty"><button onclick="stepCostQty(-1)">−</button><b id="ctQty">' + (c ? (c.qty || 1) : 1) + '</b><button onclick="stepCostQty(1)">+</button></div></div>' +
+    '</div>' +
+    '<div class="field"><label>DATA DA COMPRA</label><input type="date" id="ctDate" value="' + dateInputValue(c ? c.date : Date.now()) + '"></div>' +
+    '<div class="field"><label>CATEGORIA</label><div class="suggrow" id="ctCats" style="margin:0">' +
+      COST_CATEGORIES.map(cat => '<button class="chip ' + ((c ? c.category : 'Material') === cat ? 'on' : '') +
+        '" data-cat="' + cat + '" onclick="pickCostCategory(\'' + cat + '\')">' + cat + '</button>').join('') +
+    '</div><input type="hidden" id="ctCategory" value="' + esc(c ? (c.category || 'Material') : 'Material') + '"></div>' +
+    '<div class="field"><label>OBSERVAÇÃO (opcional)</label><input type="text" id="ctNote" value="' + esc(c ? (c.note || '') : '') + '" placeholder="onde comprou, marca…"></div>' +
+    '<div class="total"><span>Total</span><b id="ctTotal">' + money(c ? costTotal(c) : 0) + '</b></div>' +
+    '<button class="btn wide" onclick="saveCost(' + (c ? c.id : 'null') + ')">' + (c ? 'Salvar alterações' : 'Lançar custo') + '</button>' +
+    (c ? '<button class="btn danger wide" onclick="askDeleteCost(' + c.id + ')">Apagar custo</button>' : ''));
+  window._costQty = c ? (c.qty || 1) : 1;
+}
+function refreshCostSuggest(q) {
+  const box = $('#costSuggBox');
+  if (!box) return;
+  const list = suggestCostProducts(q);
+  box.innerHTML = list.length
+    ? '<div class="suggrow"><span class="lbl">já comprados:</span>' +
+      list.map(p => '<button class="chip" onclick="pickCostSuggestion(\'' + esc(p.name).replace(/'/g, "\\'") + '\',' + p.price + ',\'' + esc(p.category || 'Material') + '\')">' +
+        esc(p.name) + '<i>' + money(p.price) + '</i></button>').join('') + '</div>'
+    : '';
+}
+function pickCostSuggestion(name, price, category) {
+  $('#ctProduct').value = name;
+  $('#ctPrice').value = (price / 100).toFixed(2).replace('.', ',');
+  if (category) pickCostCategory(category);
+  refreshCostSuggest(name);
+  calcCostTotal();
+}
+function stepCostQty(d) {
+  window._costQty = Math.max(1, Math.min(999, (window._costQty || 1) + d));
+  $('#ctQty').textContent = window._costQty;
+  calcCostTotal();
+}
+function calcCostTotal() {
+  const node = $('#ctTotal');
+  if (node) node.textContent = money(parseMoney($('#ctPrice').value) * (window._costQty || 1));
+}
+function pickCostCategory(cat) {
+  const hidden = $('#ctCategory');
+  if (hidden) hidden.value = cat;
+  document.querySelectorAll('#ctCats .chip').forEach(b => b.classList.toggle('on', b.dataset.cat === cat));
+}
+function saveCost(id) {
+  const product = $('#ctProduct').value.trim();
+  const unit = parseMoney($('#ctPrice').value);
+  if (!product) { toast('Escreva o nome do produto.'); return; }
+  if (!unit) { toast('Digite o valor.'); return; }
+  const date = fromDateInput($('#ctDate').value, Date.now());
+  const payload = {
+    product, unit, qty: window._costQty || 1, date,
+    category: $('#ctCategory').value || 'Material',
+    note: ($('#ctNote') && $('#ctNote').value.trim()) || ''
+  };
+  if (id) Object.assign(costOf(id), payload);
+  else state.costs.push(Object.assign({id: nextId(state.costs), createdAt: Date.now()}, payload));
+  save(true); closeSheet(); render();
+  toast(id ? 'Custo atualizado.' : 'Custo lançado.');
+}
+function openCost(id) {
+  const c = costOf(id);
+  if (!c) return;
+  const cat = c.category || 'Material';
+  openSheet('<h3>Custo</h3>' +
+    '<div class="info" style="display:block;padding:16px">' +
+      '<small>' + dm(c.date) + ' · ' + esc(cat) + ((c.qty || 1) > 1 ? ' · ' + c.qty + ' un.' : '') + '</small>' +
+      '<div style="font-size:17px;font-weight:700;margin-top:6px">' + esc(c.product) + '</div>' +
+      '<div style="font-size:20px;margin-top:8px">' + money(costTotal(c)) + '</div>' +
+      (c.note ? '<div style="font-size:12px;color:var(--muted);margin-top:8px">' + esc(c.note) + '</div>' : '') +
+    '</div>' +
+    '<div class="btnrow" style="margin-top:12px">' +
+      '<button class="btn ghost" onclick="openNewCost(' + c.id + ')">Editar</button>' +
+      '<button class="btn danger" onclick="askDeleteCost(' + c.id + ')">Apagar</button>' +
+    '</div>');
+}
+function askDeleteCost(id) {
+  const c = costOf(id);
+  if (!c) return;
+  confirmSheet('Apagar custo?', '<b>' + esc(c.product) + '</b> · ' + money(costTotal(c)) + '<br>Ele sai do total de gastos do período.',
+    'Apagar', () => {
+      state.costs = state.costs.filter(x => x.id !== id);
+      save(true); closeSheet(); render(); toast('Custo apagado.');
+    }, true);
+}
+
+/* -------------------------------- fechamento ------------------------------- */
+function periodLabel(period, ref) {
+  const [from, to] = rangeOf(period, ref);
+  if (period === 'day') return fullDate(ref).replace(/^./, (m) => m.toUpperCase());
+  if (period === 'week') {
+    const a = new Date(from), b = new Date(to);
+    return dm(from) + ' – ' + dm(to) + ' · ' + a.getFullYear();
+  }
+  const d = new Date(ref);
+  return MO[d.getMonth()].replace(/^./, (m) => m.toUpperCase()) + ' de ' + d.getFullYear();
+}
+function isCurrentPeriod() {
+  const [from, to] = rangeOf(state.period, state.ref);
+  const now = Date.now();
+  return now >= from && now <= to;
+}
+function setPeriod(p) { state.period = p; state.ref = sod(Date.now()); render(); }
+function shiftPeriod(dir) {
+  const ref = new Date(state.ref);
+  if (state.period === 'day') ref.setDate(ref.getDate() + dir);
+  else if (state.period === 'week') ref.setDate(ref.getDate() + dir * 7);
+  else ref.setMonth(ref.getMonth() + dir);
+  state.ref = sod(ref.getTime());
+  state.day = state.ref;
+  render();
+}
+function goToday() { state.ref = sod(Date.now()); state.day = state.ref; render(); }
+
+function screenClosing() {
+  const cl = closingOf(state.period, state.ref);
+  let html = '<div class="seg">' +
+    [['day','Dia'],['week','Semana'],['month','Mês']].map(([k, l]) =>
+      '<button class="' + (state.period === k ? 'on' : '') + '" onclick="setPeriod(\'' + k + '\')">' + l + '</button>').join('') +
+  '</div>';
+  html += '<div class="periodnav"><button onclick="shiftPeriod(-1)">‹</button>' +
+    '<div class="lbl">' + esc(periodLabel(state.period, state.ref)) + '</div>' +
+    '<button onclick="shiftPeriod(1)">›</button></div>';
+
+  html += '<div class="hero"><div class="cap">TOTAL RECEBIDO NO PERÍODO</div>' +
+    '<div class="big">' + money(cl.totalCents) + '</div>' +
+    '<div class="split">' +
+      '<div class="colstat"><div class="k">SERVIÇOS</div><div class="v">' + money(cl.servicesCents) + '</div><div class="s">' + cl.services + (cl.services === 1 ? ' atendimento' : ' atendimentos') + '</div></div>' +
+      '<div class="bar"></div>' +
+      '<div class="colstat"><div class="k">PRODUTOS</div><div class="v">' + money(cl.productsCents) + '</div><div class="s">' + cl.salesCount + (cl.salesCount === 1 ? ' venda' : ' vendas') + '</div></div>' +
+    '</div></div>';
+
+  html += '<div class="tiles">' +
+    '<div class="tile"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.6-8-10a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.4-8 10-8 10z"/></svg><div><small>Ticket médio</small><b>' + money(cl.ticketCents) + '</b></div></div>' +
+    '<div class="tile"><svg viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></svg><div><small>A receber</small><b>' + money(cl.receivableCents) + '</b></div></div>' +
+  '</div>';
+
+  // custos do período e quanto realmente sobrou
+  html += '<div class="tiles">' +
+    '<button class="tile" onclick="go(3)"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2.5-1.6L13 21l-2.5-1.6L8 21l-2-1.6z"/><path d="M9.5 8h5M9.5 12h5"/></svg>' +
+      '<div><small>Custos (' + cl.costCount + ')</small><b>' + money(cl.costsCents) + '</b></div></button>' +
+    '<div class="tile ' + (cl.profitCents >= 0 ? 'profit' : 'loss') + '">' +
+      '<svg viewBox="0 0 24 24"><path d="M4 16l6-6 4 4 6-7"/><path d="M20 7h-4M20 7v4"/></svg>' +
+      '<div><small>Sobrou</small><b>' + money(cl.profitCents) + '</b></div></div>' +
+  '</div>';
+  if (cl.costsCents > 0) {
+    html += '<div style="font-size:11.5px;color:var(--muted);margin:-2px 4px 10px">Recebido ' + money(cl.totalCents) +
+      ' − custos ' + money(cl.costsCents) + ' = <b style="color:var(--text)">' + money(cl.profitCents) + '</b></div>';
+  }
+
+  if (state.commission) {
+    html += '<div class="info"><div><small>Comissão (' + state.commission + '%)</small><b>' + money(cl.commissionCents) + '</b></div>' +
+      '<div style="text-align:right"><small>Sobra</small><b>' + money(cl.totalCents - cl.commissionCents) + '</b></div></div>';
+  }
+
+  html += '<div class="section">SERVIÇOS CONCLUÍDOS</div>';
+  html += cl.done.length ? cl.done.sort((a, b) => a.start - b.start).map(a =>
+    '<div class="histrow"><div class="l"><b>' + esc(clientOf(a.clientId).name) + '</b>' +
+    '<span>' + esc(serviceOf(a.serviceId).name) + ' · ' + dm(a.start) + ' ' + hhmm(a.start) + '</span></div>' +
+    '<div class="r"><b>' + money(a.price || 0) + '</b></div></div>').join('')
+    : '<div class="empty" style="padding:22px">Nenhum atendimento concluído neste período.</div>';
+
+  if (cl.salesCount) {
+    html += '<div class="section">PRODUTOS VENDIDOS</div>';
+    html += cl.sales.sort((a, b) => b.date - a.date).map(s =>
+      '<div class="histrow"><div class="l"><b>' + esc(s.productName) + '</b><span>' + esc(clientOf(s.clientId).name) + ' · ' + dm(s.date) + (s.paid ? '' : ' · a receber') + '</span></div>' +
+      '<div class="r"><b>' + money(s.qty * s.unit) + '</b><span>' + s.qty + '×</span></div></div>').join('');
+  }
+
+  if (cl.costCount) {
+    html += '<div class="section">CUSTOS DO PERÍODO</div>';
+    html += cl.costList.map(c =>
+      '<div class="histrow"><div class="l"><b>' + esc(c.product) + '</b><span>' + dm(c.date) + ' · ' +
+      esc(c.category || 'Material') + ((c.qty || 1) > 1 ? ' · ' + c.qty + '×' : '') + '</span></div>' +
+      '<div class="r"><b>' + money(costTotal(c)) + '</b></div></div>').join('');
+  }
+
+  if (!isCurrentPeriod()) html += '<button class="chip" style="margin-top:14px" onclick="goToday()">Voltar para hoje</button>';
+
+  html += '<div class="btnrow" style="margin-top:16px">' +
+    '<button class="btn ghost" onclick="askClosePeriod()">Fechar período</button></div>';
+
+  const closings = [...state.closings].sort((a, b) => b.closedAt - a.closedAt);
+  html += '<div class="section">FECHAMENTOS CONGELADOS</div>';
+  html += closings.length ? closings.map(f =>
+    '<div class="histrow"><div class="l"><b>' + esc(f.label) + '</b><span>fechado em ' + dm(f.closedAt) + ' · ' + f.services + ' atend. · ' +
+      f.salesCount + ' vendas' + (f.costsCents ? ' · custos ' + money(f.costsCents) : '') + '</span></div>' +
+    '<div class="r"><b>' + money(f.totalCents) + '</b>' +
+      (f.profitCents !== undefined ? '<span>sobrou ' + money(f.profitCents) + '</span>' : '') +
+      '<button class="chip" style="margin-top:6px;padding:4px 9px" onclick="askDeleteClosing(' + f.id + ')">apagar</button></div></div>').join('')
+    : '<div class="empty" style="padding:18px">Nada congelado ainda. “Fechar período” guarda um retrato do que já foi recebido — o passado nunca muda.</div>';
+  return html;
+}
+function askClosePeriod() {
+  const cl = closingOf(state.period, state.ref);
+  confirmSheet('Fechar ' + periodLabel(state.period, state.ref) + '?',
+    'Vai guardar um retrato com <b>' + money(cl.totalCents) + '</b> recebidos (' + cl.services + ' atendimentos e ' +
+      cl.salesCount + ' vendas)' + (cl.costsCents ? ', <b>' + money(cl.costsCents) + '</b> de custos e ' + money(cl.profitCents) + ' de sobra' : '') +
+      ' no histórico de fechamentos.',
+    'Congelar', () => {
+      state.closings.push({
+        id: nextId(state.closings), period: state.period, ref: state.ref, label: periodLabel(state.period, state.ref),
+        from: cl.from, to: cl.to, services: cl.services, salesCount: cl.salesCount,
+        servicesCents: cl.servicesCents, productsCents: cl.productsCents, totalCents: cl.totalCents,
+        receivableCents: cl.receivableCents, commissionCents: cl.commissionCents,
+        costsCents: cl.costsCents, profitCents: cl.profitCents, closedAt: Date.now()
+      });
+      save(true); render(); toast('Período congelado no histórico.');
+    });
+}
+function askDeleteClosing(id) {
+  confirmSheet('Apagar este fechamento?', 'Só o retrato congelado sai do histórico. Os atendimentos continuam lá.', 'Apagar', () => {
+    state.closings = state.closings.filter(c => c.id !== id);
+    save(true); render(); toast('Fechamento apagado.');
+  }, true);
+}
+
+/* --------------------------------- ajustes --------------------------------- */
+function screenSettings() {
+  const photos = state.clients.filter(c => c.photo).length;
+  const lastExport = state.lastExport ? daysAgoLabel(state.lastExport) : null;
+  let html = '<div class="info"><div><b>' + esc(state.pro) + '</b><small>' + esc(state.signature) + '</small></div>' +
+    '<button class="chip" onclick="openEditPro()">editar</button></div>';
+
+  html += '<div class="switchrow"><div><div class="t">Tema escuro</div><div class="s">marsala profundo, mais confortável de noite</div></div>' +
+    '<button class="sw ' + (state.dark ? 'on' : '') + '" onclick="toggleTheme()"><i></i></button></div>';
+
+  html += '<div class="info" style="margin-top:6px"><div><small>Comissão sobre serviços</small><b>' + (state.commission ? state.commission + '%' : 'não usa') + '</b></div>' +
+    '<button class="chip" onclick="openCommission()">editar</button></div>';
+
+  html += '<div class="section">CADASTROS</div>';
+  html += '<button class="row" onclick="openServices()"><svg viewBox="0 0 24 24" stroke="var(--rose)" fill="none" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg>' +
+    '<div class="txt"><b>Serviços</b><span>' + state.services.filter(s=>s.active!==false).length + ' ativos · duração, preço e cor</span></div></button>';
+  html += '<button class="row" onclick="openTemplates()"><svg viewBox="0 0 24 24" stroke="var(--rose)" fill="none" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>' +
+    '<div class="txt"><b>Mensagens</b><span>5 modelos com o texto base que você escreve</span></div></button>';
+  html += '<button class="row" onclick="go(3)"><svg viewBox="0 0 24 24" stroke="var(--rose)" fill="none" stroke-width="1.8"><path d="M6 3h12v18l-2.5-1.6L13 21l-2.5-1.6L8 21l-2-1.6z"/><path d="M9.5 8h5M9.5 12h5"/></svg>' +
+    '<div class="txt"><b>Custos</b><span>' + state.costs.length + ' lançados · ' + money(costsOf('month', Date.now()).total) + ' neste mês</span></div></button>';
+  html += '<button class="row" onclick="openMissing()"><svg viewBox="0 0 24 24" stroke="var(--rose)" fill="none" stroke-width="1.8"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>' +
+    '<div class="txt"><b>Clientes sumidas</b><span>' + missingClients().length + ' sem vir há mais de ' + esc45 + ' dias</span></div></button>';
+
+  html += '<div class="section">SEGURANÇA DOS DADOS</div>';
+  html += '<button class="row" onclick="openBackup()"><svg viewBox="0 0 24 24" stroke="var(--rose)" fill="none" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>' +
+    '<div class="txt"><b>Backup</b><span>' + (lastExport ? 'último export ' + lastExport : 'nunca exportou — faça agora') + '</span></div></button>';
+  if (!state.lastExport || daysSince(state.lastExport) >= 7) {
+    html += '<div class="banner" style="cursor:default"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>' +
+      '<span>Já faz ' + (state.lastExport ? daysSince(state.lastExport) + ' dias' : 'tempo') + ' sem backup. Exporte para não correr risco de perder as fichas.</span></div>';
+  }
+
+  html += '<div class="section">O APP</div>';
+  html += '<div class="info"><div><small>' + state.clients.length + ' clientes · ' + state.appts.length + ' atendimentos · ' +
+    state.sales.length + ' vendas · ' + state.costs.length + ' custos · ' + photos + ' fotos</small>' +
+    '<b style="font-size:12px;color:var(--muted)">Tudo no seu aparelho, sem internet</b></div></div>';
+  html += '<button class="row" onclick="openAbout()"><svg viewBox="0 0 24 24" stroke="var(--rose)" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 8h.01"/></svg>' +
+    '<div class="txt"><b>Sobre e instalação</b><span>versão, como colocar na tela de início</span></div></button>';
+  html += '<div class="btnrow" style="margin-top:14px"><button class="btn danger" onclick="askReset()">Apagar todos os dados</button></div>';
+  return html;
+}
+function toggleTheme() { state.dark = !state.dark; save(true); render(); }
+function openEditPro() {
+  openSheet('<h3>Seus dados</h3>' +
+    '<div class="field"><label>SEU NOME</label><input type="text" id="proName" value="' + esc(state.pro) + '"></div>' +
+    '<div class="field"><label>ASSINATURA NAS MENSAGENS</label><input type="text" id="proSign" value="' + esc(state.signature) + '"></div>' +
+    '<button class="btn wide" onclick="savePro()">Salvar</button>');
+}
+function savePro() {
+  state.pro = $('#proName').value.trim() || 'Maria Pacheco';
+  state.signature = $('#proSign').value.trim() || state.pro;
+  save(true); closeSheet(); render(); toast('Salvo.');
+}
+function openCommission() {
+  openSheet('<h3>Comissão</h3>' +
+    '<div style="font-size:12px;color:var(--muted);margin:-6px 0 14px">Se você revende Boticário e recebe comissão, o fechamento mostra quanto é seu.</div>' +
+    '<div class="field"><label>PERCENTUAL (%)</label><input type="number" id="commPct" min="0" max="100" value="' + (state.commission || 0) + '"></div>' +
+    '<div class="switchrow"><div><div class="t">Comissão também nos produtos</div><div class="s">senão, só nos serviços</div></div>' +
+      '<button class="sw ' + (state.commissionOnProducts ? 'on' : '') + '" id="commProd" onclick="this.classList.toggle(\'on\')"><i></i></button></div>' +
+    '<button class="btn wide" onclick="saveCommission()">Salvar</button>');
+}
+function saveCommission() {
+  state.commission = Math.max(0, Math.min(100, parseInt($('#commPct').value, 10) || 0));
+  state.commissionOnProducts = $('#commProd').classList.contains('on');
+  save(true); closeSheet(); render(); toast('Comissão atualizada.');
+}
+function openAbout() {
+  openSheet('<h3>Sobre</h3>' +
+    '<div style="font-size:13px;line-height:1.7;color:var(--muted)">' +
+    '<b style="color:var(--text)">Maria Pacheco · Agenda</b><br>versão 1.0 web (PWA)<br><br>' +
+    'Funciona sem internet depois de aberta, e os dados ficam <b style="color:var(--text)">só neste aparelho</b>.' +
+    '<br><br><b style="color:var(--text)">Para instalar no iPhone:</b><br>' +
+    '1. Abra o endereço no <b>Safari</b> (não no Instagram/WhatsApp).<br>' +
+    '2. Toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.<br>' +
+    '3. Abra pelo ícone novo — ele roda em tela cheia, como um app.' +
+    '<br><br><b style="color:var(--text)">Importante:</b> não use “Limpar histórico e dados” do Safari e não apague o ícone — isso apaga as fichas. Exporte um backup de vez em quando.' +
+    '</div>');
+}
+function askReset() {
+  confirmSheet('Apagar tudo?', 'Some <b>tudo</b>: clientes, atendimentos, vendas e fotos. Baixe um backup antes, se ainda não tem.', 'Apagar tudo', async () => {
+    await idb.clear();
+    Object.keys(photoCache).forEach(k => delete photoCache[k]);
+    const keepDark = state.dark;
+    state = defaultState();
+    state.dark = keepDark;
+    save(true); render(); toast('Dados apagados.');
+  }, true);
+}
+
+/* -------------------------------- atendimento ------------------------------- */
+function openAppt(id) {
+  const a = state.appts.find(x => x.id === id);
+  if (!a) return;
+  const c = clientOf(a.clientId), s = serviceOf(a.serviceId);
+  const st = {scheduled: 'Agendado', done: 'Concluído', canceled: 'Cancelado', noshow: 'Não veio'}[a.status];
+  let html = '<h3>' + esc(c.name) + '</h3>' +
+    '<div class="info"><div><b>' + esc(s.name) + '</b><small>' + fullDate(a.start) + ' · ' + hhmm(a.start) + '–' + hhmm(a.end) + '</small></div>' +
+    '<div style="text-align:right"><b>' + money(a.price || 0) + '</b><small>' + st + '</small></div></div>';
+  if (a.notes) html += '<div class="info" style="display:block"><small>OBSERVAÇÃO</small><div style="margin-top:4px">' + esc(a.notes) + '</div></div>';
+  html += '<div class="btnrow">' +
+    (a.status !== 'done' ? '<button class="btn" onclick="setStatus(' + id + ',\'done\')">Concluir</button>' : '<button class="btn ghost" onclick="setStatus(' + id + ',\'scheduled\')">Reabrir</button>') +
+    '<button class="btn ghost" onclick="openMessage(' + a.clientId + ',\'reminder\',' + id + ')">Mensagem</button>' +
+  '</div>' +
+  '<div class="btnrow">' +
+    '<button class="btn ghost" onclick="setStatus(' + id + ',\'noshow\')">Não veio</button>' +
+    '<button class="btn ghost" onclick="setStatus(' + id + ',\'canceled\')">Cancelar</button>' +
+  '</div>' +
+  '<div class="btnrow" style="margin-top:6px">' +
+    '<button class="btn danger" onclick="askDeleteAppt(' + id + ')">Apagar horário</button></div>' +
+  '<button class="btn ghost wide" onclick="openReschedule(' + id + ')">Mudar dia/hora</button>';
+  openSheet(html);
+}
+function setStatus(id, status) {
+  const a = state.appts.find(x => x.id === id);
+  if (!a) return;
+  a.status = status;
+  if (status === 'done') {
+    const c = clientOf(a.clientId);
+    if (!c.last || a.start > c.last) c.last = a.start;
+  }
+  save(true); closeSheet(); render();
+  toast({done: 'Atendimento concluído. Entrou no fechamento.', scheduled: 'Horário reaberto.',
+    canceled: 'Horário cancelado.', noshow: 'Marcado como não veio.'}[status]);
+}
+function askDeleteAppt(id) {
+  confirmSheet('Apagar horário?', 'Se já estava concluído, ele sai do fechamento.', 'Apagar', () => {
+    state.appts = state.appts.filter(a => a.id !== id);
+    save(true); closeSheet(); render(); toast('Horário apagado.');
+  }, true);
+}
+function openNewAppt(preset) {
+  if (!state.clients.length) { toast('Cadastre uma cliente primeiro.'); openNewClient(); return; }
+  const services = state.services.filter(s => s.active !== false);
+  const dayTs = (preset && preset.day) || state.day;
+  openSheet('<h3>Novo atendimento</h3>' +
+    '<div class="field"><label>CLIENTE</label><select id="naClient">' +
+      state.clients.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))
+      .map(c => '<option value="' + c.id + '"' + (preset && preset.clientId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>SERVIÇO</label><select id="naService" onchange="fillApptDefaults()">' +
+      services.map(s => '<option value="' + s.id + '">' + esc(s.name) + ' · ' + s.dur + ' min · ' + money(s.price) + '</option>').join('') + '</select></div>' +
+    '<div class="twocol">' +
+      '<div class="field"><label>DIA</label><input type="date" id="naDate" value="' + dateInputValue(dayTs) + '"></div>' +
+      '<div class="field"><label>HORA</label><input type="time" id="naTime" value="09:00"></div>' +
+    '</div>' +
+    '<div class="field"><label>VALOR (R$)</label><input type="text" id="naPrice" inputmode="decimal"></div>' +
+    '<div class="field"><label>OBSERVAÇÃO (opcional)</label><input type="text" id="naNotes" placeholder="cor, formato, detalhe do atendimento…"></div>' +
+    '<div id="naWarn"></div>' +
+    '<button class="btn wide" onclick="saveAppt()">Agendar</button>');
+  fillApptDefaults();
+}
+function fillApptDefaults() {
+  const s = serviceOf(Number($('#naService').value));
+  const priceInput = $('#naPrice');
+  if (priceInput && !priceInput.dataset.touched) priceInput.value = (s.price / 100).toFixed(2).replace('.', ',');
+  priceInput.addEventListener('input', () => { priceInput.dataset.touched = '1'; }, {once: true});
+  checkApptWarn();
+}
+function checkApptWarn() {
+  const s = serviceOf(Number($('#naService').value));
+  const start = timeToTs(fromDateInput($('#naDate').value, state.day), $('#naTime').value);
+  const end = start + (s.dur || 60) * 60000;
+  const conflict = findConflict(null, start, end);
+  const box = $('#naWarn');
+  if (!box) return;
+  box.innerHTML = conflict
+    ? '<div class="banner" style="cursor:default"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>' +
+      '<span>Já existe horário às ' + hhmm(conflict.start) + ' (' + esc(clientOf(conflict.clientId).name) + '). Vai ficar em cima.</span></div>'
+    : '';
+}
+function saveAppt() {
+  const serviceId = Number($('#naService').value);
+  const s = serviceOf(serviceId);
+  const start = timeToTs(fromDateInput($('#naDate').value, state.day), $('#naTime').value);
+  const end = start + (s.dur || 60) * 60000;
+  const conflict = findConflict(null, start, end);
+  if (conflict) {
+    confirmSheet('Horário ocupado', 'Já tem <b>' + esc(clientOf(conflict.clientId).name) + '</b> às ' + hhmm(conflict.start) + '. Quer marcar em cima mesmo?', 'Marcar assim', () => doSaveAppt(serviceId, start, end));
+    return;
+  }
+  doSaveAppt(serviceId, start, end);
+}
+function doSaveAppt(serviceId, start, end) {
+  state.appts.push({
+    id: nextId(state.appts), clientId: Number($('#naClient').value), serviceId, start, end,
+    price: parseMoney($('#naPrice').value) || serviceOf(serviceId).price,
+    status: 'scheduled', notes: ($('#naNotes') && $('#naNotes').value.trim()) || ''
+  });
+  state.day = sod(start);
+  save(true); closeSheet(); render(); toast('Atendimento agendado.');
+}
+function openReschedule(id) {
+  const a = state.appts.find(x => x.id === id);
+  if (!a) return;
+  openSheet('<h3>Mudar horário</h3>' +
+    '<div class="field"><label>DIA</label><input type="date" id="rsDate" value="' + dateInputValue(a.start) + '"></div>' +
+    '<div class="field"><label>HORA</label><input type="time" id="rsTime" value="' + tsToTimeInput(a.start) + '"></div>' +
+    '<button class="btn wide" onclick="saveReschedule(' + id + ')">Salvar</button>');
+}
+function saveReschedule(id) {
+  const a = state.appts.find(x => x.id === id);
+  const durMs = a.end - a.start;
+  const start = timeToTs(fromDateInput($('#rsDate').value, a.start), $('#rsTime').value);
+  a.start = start; a.end = start + durMs;
+  save(true); closeSheet(); render(); toast('Horário atualizado.');
+}
+
+/* --------------------------------- serviços -------------------------------- */
+const PALETTE = ['#F2DFA0','#F2C6D2','#D9C6EF','#BFE0F2','#C7E6C3','#F2B5B5','#E8D3B9','#C9C2E8'];
+function openServices() {
+  const list = state.services.filter(s => s.active !== false);
+  let html = '<h3>Serviços</h3>' +
+    '<div style="font-size:12px;color:var(--muted);margin:-8px 0 14px">A cor é a faixa que aparece ao lado do horário na agenda.</div>';
+  html += list.map(s =>
+    '<button class="row" onclick="openServiceForm(' + s.id + ')">' +
+      '<span style="width:6px;height:38px;border-radius:6px;background:' + esc(s.color) + ';flex:0 0 auto"></span>' +
+      '<div class="txt"><b>' + esc(s.name) + '</b><span>' + s.dur + ' min · ' + money(s.price) + '</span></div>' +
+      '<svg viewBox="0 0 24 24" stroke="var(--muted)" fill="none" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg></button>').join('');
+  html += '<button class="btn wide" style="margin-top:12px" onclick="openServiceForm()">Novo serviço</button>';
+  openSheet(html);
+}
+function openServiceForm(id) {
+  const s = id ? serviceOf(id) : null;
+  const color = s ? s.color : PALETTE[0];
+  openSheet('<h3>' + (s ? 'Editar serviço' : 'Novo serviço') + '</h3>' +
+    '<div class="field"><label>NOME</label><input type="text" id="svName" value="' + esc(s ? s.name : '') + '" placeholder="Ex.: Esmaltação simples"></div>' +
+    '<div class="twocol">' +
+      '<div class="field"><label>DURAÇÃO (MIN)</label><input type="number" id="svDur" value="' + (s ? s.dur : 60) + '" inputmode="numeric"></div>' +
+      '<div class="field"><label>PREÇO (R$)</label><input type="text" id="svPrice" value="' + (s ? (s.price / 100).toFixed(2).replace('.', ',') : '') + '" inputmode="decimal"></div>' +
+    '</div>' +
+    '<div class="field"><label>COR DA FAIXA</label><div class="colorpick" id="svColors">' +
+      PALETTE.map(c => '<button class="' + (c === color ? 'on' : '') + '" style="background:' + c + '" data-color="' + c + '" onclick="pickServiceColor(\'' + c + '\')"></button>').join('') +
+    '</div><input type="hidden" id="svColor" value="' + color + '"></div>' +
+    '<button class="btn wide" onclick="saveService(' + (s ? s.id : 'null') + ')">' + (s ? 'Salvar alterações' : 'Criar serviço') + '</button>' +
+    (s ? '<button class="btn danger wide" onclick="askDeleteService(' + s.id + ')">Desativar serviço</button>' : ''));
+}
+function pickServiceColor(color) {
+  $('#svColor').value = color;
+  document.querySelectorAll('#svColors button').forEach(b => b.classList.toggle('on', b.dataset.color === color));
+}
+function saveService(id) {
+  const name = $('#svName').value.trim();
+  if (!name) { toast('Dê um nome ao serviço.'); return; }
+  const dur = Math.max(5, parseInt($('#svDur').value, 10) || 60);
+  const price = parseMoney($('#svPrice').value);
+  const color = $('#svColor').value;
+  if (id) {
+    const s = serviceOf(id);
+    Object.assign(s, {name, dur, price, color});
+  } else {
+    state.services.push({id: nextId(state.services), name, dur, price, color, active: true});
+  }
+  save(true); render(); openServices(); toast(id ? 'Serviço atualizado.' : 'Serviço criado.');
+}
+function askDeleteService(id) {
+  confirmSheet('Desativar serviço?', 'Ele sai da lista de agendamento. Os atendimentos antigos continuam intactos.', 'Desativar', () => {
+    const s = serviceOf(id);
+    s.active = false;
+    save(true); render(); openServices(); toast('Serviço desativado.');
+  }, true);
+}
+
+/* -------------------------------- mensagens -------------------------------- */
+function renderTemplate(kind, ctx) {
+  const tpl = state.templates[kind] || '';
+  const vars = {
+    primeiro_nome: (ctx.client.name || '').split(' ')[0] || '',
+    nome: ctx.client.name || '',
+    dia_semana: ctx.appt ? WD[new Date(ctx.appt.start).getDay()] : '',
+    data: ctx.appt ? dm(ctx.appt.start) : dm(Date.now()),
+    hora: ctx.appt ? hhmm(ctx.appt.start) : '',
+    servico: ctx.appt ? serviceOf(ctx.appt.serviceId).name : '',
+    dias: ctx.client.last ? String(daysSince(ctx.client.last)) : '',
+    valor: ctx.sale ? money(ctx.sale.qty * ctx.sale.unit) : '',
+    produto: ctx.sale ? ctx.sale.productName : '',
+    profissional: state.pro
+  };
+  return tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m)).replace(/[ \t]+\n/g, '\n').trim();
+}
+function openMessage(clientId, kind, apptId) {
+  const client = clientOf(clientId);
+  const appts = apptsOfClient(clientId);
+  const appt = apptId ? state.appts.find(a => a.id === apptId) : (appts.find(a => a.status === 'scheduled' && a.start >= Date.now()) || appts[0] || null);
+  const clientSales = salesOfClient(clientId);
+  const unpaid = clientSales.find(s => !s.paid) || clientSales[0] || null;
+  const selected = kind || 'reminder';
+  const text = renderTemplate(selected, {client, appt, sale: selected === 'cobranca' ? unpaid : null});
+  let html = '<h3>Mensagem para ' + esc((client.name || '').split(' ')[0] || 'cliente') + '</h3>' +
+    '<div class="suggrow" style="margin:0 0 12px">' +
+      Object.keys(KIND_LABEL).map(k => '<button class="chip ' + (k === selected ? 'on' : '') + '" onclick="openMessage(' + clientId + ',\'' + k + '\',\'' + (apptId || '') + '\')">' + KIND_LABEL[k] + '</button>').join('') +
+    '</div>' +
+    '<div class="field"><textarea id="msgText" rows="7">' + esc(text) + '</textarea></div>' +
+    '<div class="btnrow"><button class="btn" onclick="copyFromTextarea()">Copiar</button>' +
+    '<button class="btn ghost" onclick="openTemplateEditor(\'' + selected + '\')">Texto base</button></div>' +
+    '<div style="font-size:11px;color:var(--muted);text-align:center;line-height:1.5">O app não envia nada: ele copia, e você cola no WhatsApp.</div>';
+  openSheet(html);
+}
+function copyFromTextarea() {
+  const ta = $('#msgText');
+  if (!ta) return;
+  copyText(ta.value, 'Copiado. Abra o WhatsApp e cole.');
+}
+function openTemplates() {
+  openSheet('<h3>Modelos de mensagem</h3>' +
+    '<div style="font-size:12px;color:var(--muted);margin:-8px 0 14px;line-height:1.5">Escreva do seu jeito. Variáveis disponíveis: ' +
+    '<b>{{primeiro_nome}} {{data}} {{hora}} {{dia_semana}} {{servico}} {{dias}} {{valor}} {{produto}} {{profissional}}</b></div>' +
+    '<div class="suggrow">' + Object.keys(KIND_LABEL).map(k =>
+      '<button class="chip" onclick="openTemplateEditor(\'' + k + '\')">' + KIND_LABEL[k] + '</button>').join('') + '</div>');
+}
+function openTemplateEditor(kind) {
+  openSheet('<h3>Texto base · ' + KIND_LABEL[kind] + '</h3>' +
+    '<div class="field"><textarea id="tplBody" rows="8">' + esc(state.templates[kind] || '') + '</textarea></div>' +
+    '<button class="btn wide" onclick="saveTemplate(\'' + kind + '\')">Salvar modelo</button>' +
+    '<button class="btn ghost wide" onclick="resetTemplate(\'' + kind + '\')">Voltar ao texto original</button>');
+}
+function saveTemplate(kind) {
+  state.templates[kind] = $('#tplBody').value;
+  save(true); closeSheet(); render(); toast('Modelo salvo.');
+}
+function resetTemplate(kind) {
+  state.templates[kind] = DEFAULT_TEMPLATES[kind];
+  save(true); closeSheet(); render(); toast('Texto original restaurado.');
+}
+
+/* ---------------------------------- backup --------------------------------- */
+async function buildBackup() {
+  const photos = {};
+  const keys = (await idb.keys()) || [];
+  for (const key of keys) {
+    const data = await photoSrc(key);
+    if (data) photos[key] = data;
+  }
+  return {
+    app: 'maria_pacheco_agenda',
+    format: 2,
+    created_at: new Date().toISOString(),
+    summary: {
+      clientes: state.clients.length, atendimentos: state.appts.length,
+      compromissos: (state.commits || []).length,
+      custos: (state.costs || []).length,
+      vendas: state.sales.length, fotos: Object.keys(photos).length
+    },
+    data: state,
+    photos
+  };
+}
+function backupFileName() { return 'maria-pacheco-backup-' + dateInputValue(Date.now()) + '.json'; }
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+async function exportBackup(share) {
+  toast('Gerando backup…');
+  try {
+    const payload = await buildBackup();
+    const name = backupFileName();
+    const blob = new Blob([JSON.stringify(payload)], {type: 'application/json'});
+    if (share && navigator.canShare) {
+      const file = new File([blob], name, {type: 'application/json'});
+      if (navigator.canShare({files: [file]})) {
+        try { await navigator.share({files: [file], title: 'Backup Maria Pacheco'}); }
+        catch (e) { if (e && e.name === 'AbortError') return; downloadBlob(blob, name); }
+      } else { downloadBlob(blob, name); }
+    } else {
+      downloadBlob(blob, name);
+    }
+    state.lastExport = Date.now();
+    save(true); render();
+    toast('Backup gerado: ' + name);
+  } catch (e) {
+    toast('Não consegui gerar o backup: ' + e.message);
+  }
+}
+function openBackup() {
+  const last = state.lastExport ? daysAgoLabel(state.lastExport) : 'nunca';
+  openSheet('<h3>Backup</h3>' +
+    '<div class="info" style="display:block"><small>ÚLTIMO BACKUP</small><b style="display:block;margin-top:4px">' + esc(last) + '</b>' +
+      '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">' + state.clients.length + ' clientes · ' + state.appts.length + ' atendimentos · ' +
+      (state.commits || []).length + ' compromissos · ' + state.sales.length + ' vendas · ' +
+      (state.costs || []).length + ' custos · ' +
+      state.clients.filter(c => c.photo).length + ' fotos</div></div>' +
+    '<div style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 14px">' +
+      'O backup é um arquivo com tudo: fichas, agenda, vendas, fotos e modelos de mensagem. ' +
+      'Guarde no <b>iCloud</b>, no WhatsApp “mensagem para mim” ou no e-mail. ' +
+      'No iPhone os dados do site podem ser apagados pelo sistema — o backup é o que garante que nada se perde.' +
+    '</div>' +
+    '<button class="btn wide" onclick="exportBackup(true)">Salvar / compartilhar backup</button>' +
+    '<button class="btn ghost wide" onclick="exportBackup(false)">Baixar arquivo</button>' +
+    '<div class="section">RESTAURAR</div>' +
+    '<div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px">' +
+      'Escolha um arquivo de backup. <b>Isso substitui</b> os dados atuais do app.</div>' +
+    '<button class="btn ghost wide" onclick="pickBackupFile()">Escolher arquivo de backup</button>');
+}
+function pickBackupFile() {
+  const input = $('#backupInput');
+  input.value = '';
+  input.onchange = async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+      const payload = JSON.parse(await file.text());
+      if (payload.app !== 'maria_pacheco_agenda' || !payload.data) throw new Error('este arquivo não é um backup do app');
+      const s = payload.summary || {};
+      const photosCount = Object.keys(payload.photos || {}).length;
+      confirmSheet('Restaurar backup?',
+        (s.clientes ?? (payload.data.clients || []).length) + ' clientes · ' +
+        (s.atendimentos ?? (payload.data.appts || []).length) + ' atendimentos · ' +
+        ((payload.data.commits || []).length) + ' compromissos · ' +
+        ((payload.data.costs || []).length) + ' custos · ' +
+        (s.vendas ?? (payload.data.sales || []).length) + ' vendas · ' + photosCount + ' fotos' +
+        (payload.created_at ? '<br><br>Gerado em ' + new Date(payload.created_at).toLocaleString('pt-BR') : '') +
+        '<br><br><b>Os dados atuais serão substituídos.</b>',
+        'Restaurar', async () => {
+          const dark = state.dark;
+          state = Object.assign(defaultState(), payload.data);
+          state.dark = dark;
+          await idb.clear();
+          Object.keys(photoCache).forEach(k => delete photoCache[k]);
+          for (const [key, data] of Object.entries(payload.photos || {})) {
+            await idb.put(key, data);
+            photoCache[key] = data;
+          }
+          save(true); render(); toast('Backup restaurado.');
+        });
+    } catch (e) {
+      toast('Arquivo inválido: ' + e.message);
+    }
+  };
+  input.click();
+}
+
+/* ------------------------------ inicialização ------------------------------ */
+window.addEventListener('error', (e) => {
+  console.warn(e.error || e.message);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(true); });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+render();
+</script>
+</body>
+</html>
