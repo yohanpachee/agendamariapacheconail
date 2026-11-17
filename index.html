@@ -149,6 +149,12 @@
   .pill.done{background:rgba(126,158,123,.22);color:#9dc09a}
   .pill.canceled{background:rgba(163,74,74,.22);color:#e08a8a}
   .pill.noshow{background:rgba(138,122,92,.24);color:#d3b98a}
+  .pill.pay-pago{background:rgba(126,158,123,.24);color:#9dc09a}
+  .pill.pay-nao_pago{background:rgba(138,122,92,.24);color:#d3b98a}
+  .pill.pay-troca{background:rgba(191,224,242,.20);color:#A9CFE6}
+  .pill.pay-sinal{background:rgba(242,198,210,.22);color:var(--rose)}
+  .payrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .payhint{font-size:11.5px;color:var(--muted);margin:-4px 0 14px;line-height:1.45}
   .empty{text-align:center;color:var(--muted);font-size:13px;padding:48px 20px;line-height:1.6}
   .empty .heart{width:64px;height:66px;margin:0 auto 14px;display:block}
 
@@ -604,24 +610,79 @@ function rangeOf(period, ref) {
   if (period === 'month') return [som(ref), eom(ref)];
   return [sod(ref), eod(ref)];
 }
+/* --- pagamento do atendimento: pago · não pago · troca · pago sinal --- */
+const PAY_KINDS = ['pago', 'nao_pago', 'troca', 'sinal'];
+const PAY_LABEL = {pago: 'Pago', nao_pago: 'Não pago', troca: 'Troca', sinal: 'Pago sinal'};
+/** Estado de pagamento do atendimento. Fichas antigas: concluído = pago. */
+function payOf(a) {
+  if (a && a.pay && PAY_LABEL[a.pay]) return a.pay;
+  return (a && a.status === 'done') ? 'pago' : 'nao_pago';
+}
+function payLabelOf(a) {
+  const k = payOf(a);
+  if (k === 'sinal') {
+    const v = a.paidCents || 0;
+    return v > 0 ? 'Sinal ' + money(v) : 'Sinal';
+  }
+  return PAY_LABEL[k];
+}
+/** Quanto já entrou de dinheiro nesse atendimento. */
+function receivedOf(a) {
+  const k = payOf(a), p = a.price || 0;
+  if (k === 'pago') return p;
+  if (k === 'sinal') return Math.min(a.paidCents || 0, p);
+  return 0;
+}
+/** Quanto ainda falta receber. */
+function dueOf(a) {
+  const k = payOf(a), p = a.price || 0;
+  if (k === 'nao_pago') return p;
+  if (k === 'sinal') return Math.max(0, p - (a.paidCents || 0));
+  return 0;
+}
+function payHintOf(a) {
+  const k = payOf(a), p = a.price || 0;
+  if (k === 'pago') return 'Recebido ' + money(p) + '. Entra no caixa do fechamento.';
+  if (k === 'nao_pago') return 'Falta receber ' + money(p) + '. Aparece em "A receber".';
+  if (k === 'troca') return 'Serviço trocado: não entra como dinheiro (' + money(p) + ' em troca).';
+  return 'Sinal de ' + money(a.paidCents || 0) + ' recebido · faltam ' + money(dueOf(a)) + '.';
+}
+function payPill(a) {
+  if (!a || a.status !== 'done') return '';
+  return '<span class="pill pay-' + payOf(a) + '">' + payLabelOf(a) + '</span>';
+}
+
 function closingOf(period, ref) {
   const [from, to] = rangeOf(period, ref);
   const done = state.appts.filter(a => a.status === 'done' && a.start >= from && a.start <= to);
   const sales = state.sales.filter(s => s.date >= from && s.date <= to);
-  const servicesCents = done.reduce((t, a) => t + (a.price || 0), 0);
+  const charged = done.filter(a => payOf(a) !== 'troca');            // o que foi cobrado de verdade
+  const trocas = done.filter(a => payOf(a) === 'troca');
+  const servicesCents = charged.reduce((t, a) => t + (a.price || 0), 0);
+  const trocaCents = trocas.reduce((t, a) => t + (a.price || 0), 0);
   const productsCents = sales.reduce((t, s) => t + s.qty * s.unit, 0);
-  const receivableCents = sales.filter(s => !s.paid).reduce((t, s) => t + s.qty * s.unit, 0);
+  const advanced = state.appts.filter(a => a.status !== 'done' && a.status !== 'canceled' &&
+    a.start >= from && a.start <= to && receivedOf(a) > 0);      // sinal pago antes do dia
+  const depositCents = advanced.reduce((t, a) => t + receivedOf(a), 0);
+  const receivedServicesCents = done.reduce((t, a) => t + receivedOf(a), 0) + depositCents;
+  const receivedProductsCents = sales.filter(s => s.paid).reduce((t, s) => t + s.qty * s.unit, 0);
+  const receivedCents = receivedServicesCents + receivedProductsCents;
+  const receivableCents = done.reduce((t, a) => t + dueOf(a), 0) +
+    sales.filter(s => !s.paid).reduce((t, s) => t + s.qty * s.unit, 0);
   const base = servicesCents + (state.commissionOnProducts ? productsCents : 0);
   const commissionCents = Math.round(base * (state.commission || 0) / 100);
   const costList = costsBetween(from, to);
   const costsCents = costList.reduce((t, c) => t + costTotal(c), 0);
-  const totalCents = servicesCents + productsCents;
+  const totalCents = receivedCents;                                   // o que entrou de dinheiro
   return {
     from, to, services: done.length, salesCount: sales.length, servicesCents, productsCents,
-    totalCents, receivableCents, commissionCents,
+    billedCents: servicesCents + productsCents, trocaCents, trocaCount: trocas.length,
+    depositCents, depositCount: advanced.length,
+    receivedServicesCents, receivedProductsCents, receivedCents, totalCents,
+    receivableCents, commissionCents,
     costsCents, costCount: costList.length, costList,
     profitCents: totalCents - costsCents,
-    ticketCents: done.length ? Math.round(servicesCents / done.length) : 0,
+    ticketCents: charged.length ? Math.round(servicesCents / charged.length) : 0,
     done, sales
   };
 }
@@ -873,7 +934,7 @@ function apptCard(a) {
   return '<div class="appt ' + (a.status === 'done' ? 'done' : '') + '" style="border-left-color:' + esc(s.color) + '" onclick="openAppt(' + a.id + ')">' +
     '<div class="time">' + hhmm(a.start) + '<small>' + hhmm(a.end) + '</small></div>' +
     '<div class="who"><b>' + esc(c.name) + '</b><span>' + esc(s.name) + '</span>' +
-      '<span class="pill ' + a.status + '">' + statusLabel + '</span></div>' +
+      '<span class="pill ' + a.status + '">' + statusLabel + '</span>' + payPill(a) + '</div>' +
     '<div class="right"><b>' + money(a.price || 0) + '</b></div></div>';
 }
 function pickDay(ts) { state.day = sod(ts); render(); }
@@ -970,7 +1031,7 @@ function openClient(id) {
   html += appts.length ? appts.map(a => {
     const s = serviceOf(a.serviceId);
     const st = {scheduled: 'agendado', done: 'concluído', canceled: 'cancelado', noshow: 'não veio'}[a.status];
-    return '<div class="histrow"><div class="l"><b>' + esc(s.name) + '</b><span>' + dm(a.start) + '/' + new Date(a.start).getFullYear() + ' · ' + hhmm(a.start) + ' · ' + st + '</span></div>' +
+    return '<div class="histrow"><div class="l"><b>' + esc(s.name) + '</b><span>' + dm(a.start) + '/' + new Date(a.start).getFullYear() + ' · ' + hhmm(a.start) + ' · ' + st + (a.status === 'done' ? ' · ' + payLabelOf(a) : '') + '</span></div>' +
       '<div class="r"><b>' + money(a.price || 0) + '</b></div></div>';
   }).join('') : '<div class="empty" style="padding:20px">Nenhum atendimento ainda.</div>';
 
@@ -1439,12 +1500,20 @@ function screenClosing() {
     '<button onclick="shiftPeriod(1)">›</button></div>';
 
   html += '<div class="hero"><div class="cap">TOTAL RECEBIDO NO PERÍODO</div>' +
-    '<div class="big">' + money(cl.totalCents) + '</div>' +
+    '<div class="big">' + money(cl.receivedCents) + '</div>' +
     '<div class="split">' +
-      '<div class="colstat"><div class="k">SERVIÇOS</div><div class="v">' + money(cl.servicesCents) + '</div><div class="s">' + cl.services + (cl.services === 1 ? ' atendimento' : ' atendimentos') + '</div></div>' +
+      '<div class="colstat"><div class="k">SERVIÇOS</div><div class="v">' + money(cl.receivedServicesCents) + '</div><div class="s">' + cl.services + (cl.services === 1 ? ' atendimento' : ' atendimentos') + '</div></div>' +
       '<div class="bar"></div>' +
-      '<div class="colstat"><div class="k">PRODUTOS</div><div class="v">' + money(cl.productsCents) + '</div><div class="s">' + cl.salesCount + (cl.salesCount === 1 ? ' venda' : ' vendas') + '</div></div>' +
-    '</div></div>';
+      '<div class="colstat"><div class="k">PRODUTOS</div><div class="v">' + money(cl.receivedProductsCents) + '</div><div class="s">' + cl.salesCount + (cl.salesCount === 1 ? ' venda' : ' vendas') + '</div></div>' +
+    '</div>' +
+    ((cl.receivableCents || cl.trocaCents || cl.depositCents)
+      ? '<div class="payhint" style="margin:12px 0 0;text-align:center">' +
+        (cl.receivableCents ? 'A receber ' + money(cl.receivableCents) : '') +
+        (cl.receivableCents && cl.trocaCents ? ' · ' : '') +
+        (cl.trocaCents ? 'trocas ' + money(cl.trocaCents) : '') +
+        (cl.depositCents ? (cl.receivableCents || cl.trocaCents ? ' · ' : '') + 'sinais ' + money(cl.depositCents) : '') + '</div>'
+      : '') +
+    '</div>';
 
   html += '<div class="tiles">' +
     '<div class="tile"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.6-8-10a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.4-8 10-8 10z"/></svg><div><small>Ticket médio</small><b>' + money(cl.ticketCents) + '</b></div></div>' +
@@ -1472,8 +1541,8 @@ function screenClosing() {
   html += '<div class="section">SERVIÇOS CONCLUÍDOS</div>';
   html += cl.done.length ? cl.done.sort((a, b) => a.start - b.start).map(a =>
     '<div class="histrow"><div class="l"><b>' + esc(clientOf(a.clientId).name) + '</b>' +
-    '<span>' + esc(serviceOf(a.serviceId).name) + ' · ' + dm(a.start) + ' ' + hhmm(a.start) + '</span></div>' +
-    '<div class="r"><b>' + money(a.price || 0) + '</b></div></div>').join('')
+    '<span>' + esc(serviceOf(a.serviceId).name) + ' · ' + dm(a.start) + ' ' + hhmm(a.start) + ' · ' + payLabelOf(a) + '</span></div>' +
+    '<div class="r"><b>' + money(receivedOf(a) || (a.price || 0)) + '</b>' + payPill(a) + '</div></div>').join('')
     : '<div class="empty" style="padding:22px">Nenhum atendimento concluído neste período.</div>';
 
   if (cl.salesCount) {
@@ -1629,6 +1698,11 @@ function openAppt(id) {
     '<div class="info"><div><b>' + esc(s.name) + '</b><small>' + fullDate(a.start) + ' · ' + hhmm(a.start) + '–' + hhmm(a.end) + '</small></div>' +
     '<div style="text-align:right"><b>' + money(a.price || 0) + '</b><small>' + st + '</small></div></div>';
   if (a.notes) html += '<div class="info" style="display:block"><small>OBSERVAÇÃO</small><div style="margin-top:4px">' + esc(a.notes) + '</div></div>';
+  html += '<div class="section">PAGAMENTO</div>' +
+    '<div class="payrow">' + PAY_KINDS.map(k =>
+      '<button class="chip ' + (payOf(a) === k ? 'on' : '') + '" onclick="setApptPay(' + id + ',\'' + k + '\')">' +
+      PAY_LABEL[k] + '</button>').join('') + '</div>' +
+    '<div class="payhint">' + payHintOf(a) + '</div>';
   html += '<div class="btnrow">' +
     (a.status !== 'done' ? '<button class="btn" onclick="setStatus(' + id + ',\'done\')">Concluir</button>' : '<button class="btn ghost" onclick="setStatus(' + id + ',\'scheduled\')">Reabrir</button>') +
     '<button class="btn ghost" onclick="openMessage(' + a.clientId + ',\'reminder\',' + id + ')">Mensagem</button>' +
@@ -1642,6 +1716,40 @@ function openAppt(id) {
   '<button class="btn ghost wide" onclick="openReschedule(' + id + ')">Mudar dia/hora</button>';
   openSheet(html);
 }
+function setApptPay(id, kind) {
+  const a = state.appts.find(x => x.id === id);
+  if (!a || !PAY_LABEL[kind]) return;
+  if (kind === 'sinal') { openSinalForm(id); return; }
+  a.pay = kind;
+  a.paidCents = kind === 'pago' ? (a.price || 0) : 0;
+  save(true); render(); openAppt(id);
+  toast({pago: 'Marcado como pago.', nao_pago: 'Marcado como a receber.', troca: 'Marcado como troca.'}[kind]);
+}
+function openSinalForm(id) {
+  const a = state.appts.find(x => x.id === id);
+  if (!a) return;
+  const price = a.price || 0;
+  const current = (a.pay === 'sinal' && a.paidCents) ? a.paidCents : Math.round(price / 2);
+  openSheet('<h3>Pago sinal</h3>' +
+    '<div style="font-size:12px;color:var(--muted);margin:-8px 0 14px">Quanto ela já adiantou? ' +
+      'O sinal entra no caixa e o resto fica em <b>A receber</b>.</div>' +
+    '<div class="field"><label>VALOR DO SINAL (R$)</label>' +
+      '<input type="text" id="snlValue" inputmode="decimal" value="' + (current / 100).toFixed(2).replace('.', ',') + '"></div>' +
+    '<div class="total"><span>Atendimento</span><b>' + money(price) + '</b></div>' +
+    '<button class="btn wide" onclick="confirmSinal(' + id + ')">Guardar sinal</button>' +
+    '<button class="btn ghost wide" onclick="openAppt(' + id + ')">Voltar</button>', {big: true});
+}
+function confirmSinal(id) {
+  const a = state.appts.find(x => x.id === id);
+  if (!a) return;
+  const price = a.price || 0;
+  const v = Math.min(parseMoney($('#snlValue').value), price);
+  if (!v) { toast('Digite o valor do sinal.'); return; }
+  a.pay = 'sinal'; a.paidCents = v;
+  save(true); render(); openAppt(id);
+  toast('Sinal de ' + money(v) + ' registrado.');
+}
+
 function setStatus(id, status) {
   const a = state.appts.find(x => x.id === id);
   if (!a) return;
@@ -1650,10 +1758,32 @@ function setStatus(id, status) {
     const c = clientOf(a.clientId);
     if (!c.last || a.start > c.last) c.last = a.start;
   }
-  save(true); closeSheet(); render();
-  toast({done: 'Atendimento concluído. Entrou no fechamento.', scheduled: 'Horário reaberto.',
+  save(true); render();
+  if (status === 'done') { openAskPay(id); return; }
+  closeSheet();
+  toast({scheduled: 'Horário reaberto.',
     canceled: 'Horário cancelado.', noshow: 'Marcado como não veio.'}[status]);
 }
+function openAskPay(id) {
+  const a = state.appts.find(x => x.id === id);
+  if (!a) return;
+  const c = clientOf(a.clientId), s = serviceOf(a.serviceId);
+  openSheet('<h3>Recebeu o pagamento?</h3>' +
+    '<div class="info"><div><b>' + esc(c.name) + '</b><small>' + esc(s.name) + ' · ' + hhmm(a.start) + '</small></div>' +
+    '<div style="text-align:right"><b>' + money(a.price || 0) + '</b><small>concluído</small></div></div>' +
+    '<div class="payrow" style="margin-top:14px">' + PAY_KINDS.map(k =>
+      '<button class="chip ' + (payOf(a) === k ? 'on' : '') + '" onclick="askPayPick(' + id + ',\'' + k + '\')">' +
+      PAY_LABEL[k] + '</button>').join('') + '</div>' +
+    '<div class="payhint">Pode mudar depois em qualquer momento, tocando no atendimento.</div>' +
+    '<button class="btn ghost wide" onclick="closeSheet()">Depois</button>');
+}
+function askPayPick(id, kind) {
+  if (kind === 'sinal') { openSinalForm(id); return; }
+  setApptPay(id, kind);
+  closeSheet();
+  render();
+}
+
 function askDeleteAppt(id) {
   confirmSheet('Apagar horário?', 'Se já estava concluído, ele sai do fechamento.', 'Apagar', () => {
     state.appts = state.appts.filter(a => a.id !== id);
@@ -1675,10 +1805,34 @@ function openNewAppt(preset) {
       '<div class="field"><label>HORA</label><input type="time" id="naTime" value="09:00"></div>' +
     '</div>' +
     '<div class="field"><label>VALOR (R$)</label><input type="text" id="naPrice" inputmode="decimal"></div>' +
+    '<div class="field"><label>PAGAMENTO</label><div class="payrow" id="naPays">' +
+      PAY_KINDS.map(k => '<button class="chip" data-pay="' + k + '" onclick="pickNewPay(\'' + k + '\')">' + PAY_LABEL[k] + '</button>').join('') +
+    '</div>' +
+    '<div id="naSinalWrap" style="display:none"><div class="field"><label>VALOR DO SINAL (R$)</label>' +
+      '<input type="text" id="naSinal" inputmode="decimal" placeholder="0,00"></div></div>' +
     '<div class="field"><label>OBSERVAÇÃO (opcional)</label><input type="text" id="naNotes" placeholder="cor, formato, detalhe do atendimento…"></div>' +
     '<div id="naWarn"></div>' +
     '<button class="btn wide" onclick="saveAppt()">Agendar</button>');
+  newPay = 'nao_pago';
+  pickNewPay('nao_pago');
   fillApptDefaults();
+}
+let newPay = 'nao_pago';
+function pickNewPay(kind) {
+  newPay = kind;
+  document.querySelectorAll('#naPays .chip').forEach(b => b.classList.toggle('on', b.dataset.pay === kind));
+  const wrap = $('#naSinalWrap');
+  if (wrap) wrap.style.display = kind === 'sinal' ? 'block' : 'none';
+  const box = $('#naSinal');
+  if (box && kind === 'sinal' && !box.dataset.touched) {
+    const price = parseMoney($('#naPrice').value) || 0;
+    box.value = (Math.round(price / 2) / 100).toFixed(2).replace('.', ',');
+  }
+  if (box && !box.dataset.bound) {
+    box.dataset.bound = '1';
+    box.addEventListener('input', () => { box.dataset.touched = '1'; });
+  }
+  return newPay;
 }
 function fillApptDefaults() {
   const s = serviceOf(Number($('#naService').value));
@@ -1715,7 +1869,9 @@ function doSaveAppt(serviceId, start, end) {
   state.appts.push({
     id: nextId(state.appts), clientId: Number($('#naClient').value), serviceId, start, end,
     price: parseMoney($('#naPrice').value) || serviceOf(serviceId).price,
-    status: 'scheduled', notes: ($('#naNotes') && $('#naNotes').value.trim()) || ''
+    status: 'scheduled', notes: ($('#naNotes') && $('#naNotes').value.trim()) || '',
+    pay: (typeof newPay === 'string' && PAY_LABEL[newPay]) ? newPay : 'nao_pago',
+    paidCents: (newPay === 'sinal' && $('#naSinal')) ? parseMoney($('#naSinal').value) : 0
   });
   state.day = sod(start);
   save(true); closeSheet(); render(); toast('Atendimento agendado.');
