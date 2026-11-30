@@ -2,7 +2,7 @@
    Estratégia: guarda a casca do app em cache para abrir sem internet,
    e serve sempre a versão nova quando há rede (stale-while-revalidate). */
 
-const CACHE = 'mp-agenda-v4';
+const CACHE = 'mp-agenda-v8';
 const SHELL = [
   './',
   './index.html',
